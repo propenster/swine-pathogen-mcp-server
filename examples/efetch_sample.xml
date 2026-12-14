@@ -1,0 +1,902 @@
+<INSDSet>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900000.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>ttcctcatgcaattcaaaaccatgtccgtaatgtaggcgaaatagtaaaccattttacggaggataccaaattcctccttattcaggacctaacctgaggtaaaccaggtctctccgcccccttataaaagctgttgcacctagccaagttcaacggcagctgcaatggaaataggcaatgacggatatatattaaaaagtgttttaagatacattgaggcccgttcgtgctcctcgcccnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0000</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900001.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>cccccgcggcccacccagtattcctaacggagcataaatcccacccgaactaagtttgtcgaaccttggtccaagatcgggactcggtctccaggtaagacgggctcattcataaacgttactaaggggtataatcttctatttgtgggtgggaacacttagtagacttgcaatccaattacagcagtcttgtgcgcctaggggcgccccaaaggtaaacgaaccgttgcggtcaatcttgtcgcggctgatgaatttgaagcagtggccgggagtgtgtgctcaggagttcgtcccatgacacgatagagagagaacatcctgttgggcttaatgatatagaattccctcgcttggatgagccatatagaccgcctctcgtcgtgttgatctacctgacatgtctctcgcgcgaccacccaggattagactcatcattcgggtagtagacattatattcgataccgtggtagcctagggtgttaacacccctataacacattagtcccttgtatgcaggcggtatcggacggcgcccacaccttggaggtatccagcgcaaggcgccatatccgtaccttactatcgcgcgaacttatgttg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2025-06</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0001</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900002.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>aagttagagttggacatctatacgtcagtcctaaacatagcgagcatttcgcagatgggtctccgacggtaccccaagggtcgttaccgacgccgggacgccgcatataaaggtacgcccgaccattatacaggtagccatctgcgtctgacatcgcatttgaaacccagtaggtactgccttagttgcactcctaactcatgttaacggacttacgggcactagcttcttactgccctctctgtttctcttaagggacgtcgagacgccaagttatggagtctacccacgtttcggttccgttctgcagggccaatagacgagcgatattattggtgcctctcgcagtctggatagatgattgtggaaagggggcttggacaattagattttacggtgtaccgcgccatactagggaagctccccgtggtggtccggccaaagattacttaggttggggcgcctcgccctgccatcggtgttcacaacggatgatcgagtgcttctcgctcagttacgagcgtggcatcggacaagaacgtccttatgtacggcgctacacaaggagatacagagcttgatttgaaccgtgggtgggagagg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0002</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900003.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>cgccgaccggctaatatagcacgaagttcttcgatgcgactacgttaatttttctaattgaagctgggcttactacccaaggacagggtcatctgcaattcataacgcagagcgatctattaacgcttagggccccctacgaggggcaacggtccagtgtgtcaagtctagagatcttctctagtggtggacatgcgttggaaatcagagagactagctgtacattcaaattcctgctaaacgtattcaggaagtaagaaccagggccttactcatcaccctataccatcgatatgattgacgatgtccatgggcgatttgtgtaagactgtcagaggtctagtaagcgggcagctagaacggtgtagaatcggagccggatatacgacattgacatctttatgaagaatgacatgcacgttattctttttacgcagcgttttgcttgatcggtagagtcctacttttaccagcagctgtctggaccccgacccgggaggacgacggggcgtagaggctccacggatgcttggcggcaaagaaacgggcaacatcatcagtcatctcataacgggcgcctatgcacaaaggataccaagactc</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>14-Mar-2023</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa domesticus</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0003</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900004.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>gtacgagggtctccccgttcgccggacgcaggcacaactcatcggaatctcgctgataatatatccacctcggcccgacccctggagcacgaaggcagtgaacaagccgagttgttacctattagcactcaacttatacgacgagggtggcgctttggtcctgcgctcggaagtattattgttaagttacagtaagactagcatgaattcgggcctgccggcatgcaagttacaggtggcgcatttagttctgaactccactgtgcagaggaaggtagagctaaaatcgcgctgtagaggtctctaattttgtaaccaccgggaatatatcgaaagttcttctctaaccattatattacctgaggacttcgaagtcgtcttgcatgatttttacgcttcgcagtatgtgatctgctatactaggtggtcacgaggtgcttgtcaatttaggtaaagcgctgcgagttcgcccaaaacgataaggcgggctgatggccgcgttccctggcgctgactaaaagagttaatacgacgatgcagcgacgggaaggtcgcacatcgtcttggttcgaggtaatgcgtgtatccaacgtgaggaaacta</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0004</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900005.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>acatctctgaaccacggcacgcccagaccactggcgaaagtgtcttacggcaagcctgatgtaatttagaaagggtcccatctctaaaccttcttcgagacgcaactcaacgaacgcctatcacacttctatatgaacgattggcctgaaggggcactggaatggctgcgttacatgcgtcgtagcgcgctgaaaaggtaatctctttggtcgtccccattccgagaactggtgaaatcaacacgcagaggtcaggtgttcattgtcgacggagattgttttgaaatactctacctgggtcaactccccaaccgtcagagctaaagttcacttggtcatctcgataccgccgcgcgtctaaaccctttgcgaccccattcgtgaggtggcgtagtgacgtacagtcaagtcgtggtacgtcaataaactttggattggcgacgacaactcggggatatcgacttacacgatctcggagtattacaggctgcttagatacctactcttctcagctcaatcgacggttatgtgccatgaatcgaagcgagcatgccagatccacctgtagattgatagaggacgccatgtagcataagggttata</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2021-07-02</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0005</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900006.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>gtctaagtggtggatagttagaaggcacataagatcatattagtgtcgtaatctacgctagtagctgattaaattcgcattatcgacgttttcgacccttgggacacacacaagatgtcgggccgcccaatgaaatatatcgtgaatttccttacatcccctcacgcgagagaattattacggaagttcacttaggatggaagtaatgagcgcgagtggtggatggcgtagccacattctggattaagaccgttgcggaataccacatttatgaatagctgctggggatgccaaatatcagtggcacacactttgggctatagacccgccgctactagcacgaagagactccaggactagtactgatctctccatgcagtaaattccatcacctagttaacgcagcgtcttactctcggcattttcggtgcggacagtattcatttaatctacaatacaaatcgaacgtacagcacgtctccataatcaggcccgggcgcgcagagaaccaacctgcgacccgatgctccacgatcgaccgatgagatttcacgcacaccttcgtcgaggcgggttcgctgcttaaagcttggaatttctggc</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Iowa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0006</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900007.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>cccgatactatcggtgatatgcggactggtctcctctggttccgggtttggtttttctcccagaaagactatacgaatgttcaactggtatttcccttgcaacacgtacagagcttccgaaaaaaacgtgctctctcaacaccggagttgattgatgtgagtcgatgctgtacgttgattggttagcatccacggatcatatcactacccacgttttttgcacaagcctgtccgacgtgtatatttggcgtctggagtcaagacaggcatctggctgatttacgagtagtcccggtctagtcgcatattcggggccttcaacgtgtcgggccctagggctcatgtttctaaggtgatatataacgccttcgggggcaagtaactgcctgagacatactcgtgggaatcatcatgtcgctacttaagattggcgggttagaatgaattagtctttcacctgttttatcgcataatgatcgctatctacctcctgtccgaacgttcatgagaaacgcacagaattacgatcttacgactctgcatagaattatttcgtcgttgagtcctcgggagacagtagtcagttacaattagccctggtgc</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Canada: Ontario</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2024-11-08</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa domesticus</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0007</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900008.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>ctgggaggcccattgggacatggatgtctagtagagaaaatcgagaactccatttgataaaattccctcgcgataatgatcttcagagctctgtattcctgaatctatcctcgccaccacgcggctctagagtacgctatttgcgactaattgctcttggagccgcttagagttaagtattggccagcgtagcctttgatgatcgtgtacactctccaaagcatgggccaggggacggggcaattcaaggaaagctaacctacgacagaaagctgcaaacgcccctcacagatcagctaaatcaaagtttggccgacacgtttctcgttgatcgagagacgtaccgccacacagtcaaaagctgaggcactgacgagtgccacggacatatgccaaaacgaggttaatccggatattcaggattctgttgagcgcctgtttgggcacgccaagggtaatttgatcctagtcgtatatacgacaacggactctaagtcctgactggatgagagcgacgcttatgccaaatggtatggagacggaacacgctcgcgcgaagatgatgtgggcgatatctcaaaataagtacaaaacccacacttg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:IA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa domesticus</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0008</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900009.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>attaactgtttcatataaaaggcccaagttatagcacccgccgctctaattattcagaaagagttattgatcacacagattataccgttaatttgtgttatctcagctttgctcctcgagtgtgccgctgtattatttgacgctttgaactgctgcatcttagaagttgcttaggcgatatgcatggcgtgctggtttggtttaaagtacggcgtgactttacaaacctggcagctttggataataacgttccgggcgtctgacgaaacgctacttgcaggcgtcgattacgacatacatgttccgacatcctataggttgtatcatgctcagtaccagtgttatcggctcgtgagggtaattcttcggaaacgaggcacggtctgaggggccaacacgtgttggagactatgagtcgtgtagttagtgaggatagggggagtacaccggaggcagacattattagatacagcatcctaccgtataaaagcacacatgtcgcggtctatacagagccgctttccccttgtgttgaactattaataaggccggacagttggtgctgtggtctctagttacttcagtgaatctaaggggctaact</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0009</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900010.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>atcaattcgaagtgtcacgtctggacatcgagagcttaaggagacccggcaccggtactggccggatttggcctaaaggggtaatggtgaccagcttggtaccccaagatacacattctgccgcgcaaaaccacggcctggtaccattggtctccccgatagccgcaggtggtccgccctctatcgcttagtatcacacggggtcctggcagattcaggacacaaccaaataaatggcaaaggcctcatacggaatatcgtctcggtagttatccagcagcgttcgttcatcatccaaaggaccgcacggacatttaccagcagctcaatgcgatgggcgtctgttgtcacgggacaaacggtcccctgtagatcaagaggacgtcacgataaagctccacagggagcccataagagcttaaacgcgtcctaggccttgtcctaccatgctgcgacggtccgatggtttcacgtcaacggtaccctataattccgcttccctgaggacaatctactatgaggttgtagagcgtctatcaatgcttggttggtactcatcgcgagataaatgatggactcaaacgcatatcgctctagtgcata</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: North Carolina</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2025-06</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0010</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900011.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>gcacccgcgggggagagtgtgataaaaagactgctccgcggttgccgcggctaacacacctacgacaagcgcacggactaatgcgttcggtggtttactgaatccggcttaggcttagttgcttaatgatttatcaggcatgtccatgatatgttcagctctggacaaaacgattctctgttgtcacggagcgctatgccaatcattgtgatgtcactaacacccggactgtctggaacgaacctagaggcaacagtgcccgagaatgtgccctcaaagtgtgccaaaatttttctcaactgtgaaccggggaaggctgacgaaccaaccgtatgtagtctccccgttatcgtaaaatgggaccatgtcatcccaataatctgtttaacaatcctactggtctggttttagaattgatgctttcgttgcaagtgagctattctactgaactggatccggcccgtaggtagatgacgcgatcaaggattatacactggcgtacaattacgtcctggtaggcaggggccttcaactgcagactcaacggcgtgccgttggcacgagcaaacttaacgacatacttagcaggttaaacttgcccat</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0011</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900012.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>ggtttataatcacagggggcagattagttgcctcacgcttgtatgccttctaaaggggcacctaggttaaaatccctcctagggagtcgtgagcttctagaacggttcagcgcaattgctgcgggtcgcgttggatgatgacgggagtcgaagactaacaggataagccctttccagttgccggccgtacctgtgccgttgacgtttgagcacggggcgcatccagactatgcggcccacaactaagcagcgcacccccaaggctccaccggcaggttttaggtatgcctcgggcgcgcttggctcccgccctcgacaggcggctgtgcaggcgacggggattgaagggcgaaattccctggcgagataagggtctcaacctggtcgcgtttcgcaccccatgcgccttcgatccgaatgcggcctcgccccatcggctcatcagatattccttaccaacttgttgtctagttaacggacatgttcggctcacccgtggatcaattagccgctgtatcaagtcaccacacaacagaatccttatgcgactcagatttggttacaatttgcccgcacaagcgtgggcagtgcaagcacctgcct</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Iowa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2021-07-02</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0012</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900013.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>agctgtcatttgcagctttagaaatgtccgagtggcgaaaccctccgccatctgcgcaatagcctgccggtggaacaggctgagcttattaatattgccggcctcatccgggatcaatggtaaatgagtacccgtctgggattagtgtacctcctgtgactctcgtactagttccaatcctcttcttatccttcgtatagcgtaatgcgatttgtattgctgacccatggataaatatagatttaagtccatggcttgcgccagcagtgaggcttcaggcgtgagttttgcatgagactgctgggcgccaaagcttgcatacaatagccgtagcgtctttccgctcgcagtgagccgcttagtagctcaagatccccccgaatgtgcataccattcgttatcacaggcacatgagcctctaatgtccgcgagccgtgcccttggtcgttaccacctgttagccttccaagactgttgtcactccgtgcaagggcggaaaagccaatacatcttaagttatgtacgaaaaggatcccctcggggttctcgttcgcgacacacacttcccttttaaaggcgccgtatcacagatgagtgagccat</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019-03-14</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0013</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900014.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ctgctgacatcgcggaggttcgcctttgatgaagactgccactaatccacgctgagtgcatgcgatcccatggaaccagcgagctaccatttgccgcagaccgggactagttggcgtaaatctgtaacatcatcttcgctaaacgataatgctttgggccccgctatgtttaaagcagtctgacggcacgtaggcggttgcaaagagctaacaacaacaactcccagcatgagcggcctaatgatgccagcacacttcgagtgctggttctcctggtagattgggagacgtaaacctgagacaagggcaatcattgctattttattgaactataggcgcgttagatcggtcgatgaaatacgagtgagccagggtttgatattcagatcttaattggtatttcatgaaggactccctatggggaattaggcagtaccaagcgcctcactgctctgttcaatcgagcgagcgcgttatacatttgacaaacgtcacagtctgcgacgacggtggcgaaattctcatcttagcattgtcagacttatactcctctcagctgtcagtactgcgagaacatatggaatgtagatgagtgagaatccg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2024-11-08</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0014</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900015.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>ttcgtctttggttagtgcatgctcgacggaaaatatcctcatacctgtaaatgcgtttctgttcatggaacaggcaatcgctttccctcgcatcattaaacaacgtgtgctctcgaccctgcgacatgctaggtgaatgccgactcctgatgtggcggctagaacagcttacgggaatcacaaatagtactagggacaccaccgttacccgcactttaaccaagtgaatagggggtacacctacgctggtcgcaccatacagcgtaagttccgccggcgtgttagccaaagatgaatgaggcgtaggcgggtagaaagatccgcgttggcacgaaccgtgatgtatgacagcgttgttcaattactgcatcaaggtcgataaccgatgaaccctcccggtgaagtacaactctggcgttgtgttaaaacaggataagaggagtacagtcggagtcagaagtgccgcctccccatccatgacgcggcggttctcaggcagaactcgcggattcctcagccgccatagcacagaaaggaaccggagggctagcggcgcgatcaatcacgcctctcaagttcctgctcatagttcggaagatctca</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>14-Mar-2023</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0015</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900016.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>tcatcacgctcgactgcgtcggcgcgctcggactgcctattcttttccgggggcgccgcacgttacctcgcctagcacttttctggcgagatgtaacgaatatacggtgtgccaaaatggagcgatcagtaacgtatctgtcccttagtgattccgagctatgggctaaatatccctggaaggagattaataagatgtctattaaggtagaaacaatactaacaatccactggatggaaggaccaactatcggtcaaccgtcccgtcccatatgcgttaaataatagagctgtcactatcttggccgcacagcgcatccatagacaatacctttagcttcactttatcaaaaagcctcagttcgttcggctgaatttgattgcgaaatgcaaatctagcacaatacggagctctctccttatcggaatacaagcgcgtccttgcacacccgtccagaccgcggtggctaatcgacttgttagccatactacccagtattgaagaacgccccgtggtcaaaaccggcgatataatcggtacaacacctccttcgcgcgctcaatatgtatggtacatagctgaaaccacatctacaatgctgta</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0016</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900017.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>tccagggcgaggccctactaatcgtgcagagacaagtgcaccattgtcgaaaacagggggatttagaagtccatgattgagctgtcgggtgtactttaaattcccttttgccccatatgtcccacaccgagaaactaacacagattcggtaatcccgtctgtgcgttaaaactgagtggtcatgaaatgcctctgtcaccggcccgcggcgggccgatagatccgctatgtgcatctatannnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa domesticus</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0017</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900018.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>tttggatgaatccacgtgatagaacaacggacatctgtcccgcctgtatctttaatggcggaagcgggtttccccacctcaagtcacaataacttgcggttcccgtatgatcacactcccgccttgtgagcgtggtgttgggaccccctcaggccttttgagcacagctctggtgaatgccagatttataagctctcgtgcgcagccaaataaccctccagaaacagacccgtcctcaacgacatacgatagggtcttagggttggagtggcagtagtgatacagcgatggggcaagcgttacttcctggcttgtgttactgagcacgtggctttctaacacatcgttaagagtcttggatcagataatgtgtagaaaaaatccactcttgaagtggccctcgaattgatatcaagaatcggaaattgcctagggacaagcgggtagatgtcattcaatgatcggctaaccgtgcacatattgagcgcacgccgtccctggatttccccgacctcgaccttagactgtactgccctcttggtcggacgcaagaaacgtatgacgagacctagcataaagaaagcacggttcatagcagagcag</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Canada: Ontario</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0018</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900019.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ggaatcggctcaggtctcgcgaccagtcagcgtaggcacattcaaaaactgatttgatctagtacatactaacctgcgcgggatatggacaacgcatccgggaagggtatgggcgaacaatttgggagtgctcccttggagacgcgtcgccgccgcggccgcttggtgccacgttatcgagatgtttctacagactgaagctcgttgagcgattctgacgagcatcccctttccggctgaacctggcggaacgacgagctgtcgggagactgtgttagtattttcggtctaagttactagctttagttagaagtgcaaagtatctcgcgaggttactccattgggctcaaacggcaccaggcgccgtgttgctcttcgagcaagcatctcttgttaacacacattttgccgaccctcagccagatgcacaggctcagggtcataggtgatccacctaggagactaacttctagagcgaaatcggcggtttctttagtgtgacacccaatatcgtgaacccgtgggctgtcgccagtaggaggatagaaccgctatcgtgtaaactacaagtaggaaatagatcagtgcgtaactggaagcgca</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: North Carolina</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2024-11-08</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0019</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900020.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>aacgacggccctagatataccgtctccccacatatttgaacatatggtatcgggcggttctcttgaggaggtagggccgatgtacatgcgataggtgaggcgattatgcggtatccttgaccggtgcttagttgatacccaaggagacctcccccacacttgccgcggggtgaggaatagcatacaagcccctggtatcattgacccattggcacgagaatcggttcttctggagttgagccgatttccggggcccaccttcatatggaaaaccataacgagcctgtgcgttacgcagatttaaacgaggggtccttcacgcattccgcccggccccccatccgccggtgttgggggaacacacttttgcccagcgtgtaaagctcaaaattcccgcactttttccgacgttctagggtatactagctctctccgactgaaaatctatttactatgagggtttctacccgctgagaagcatacgtcgtatggggggctagtcactcactctcataaggcacgtaagtacgctagggggtgtccgaaaaccgggcgacagcgcacttacacttcgctcgtagcattgttcaaaggatacattga</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2021-07-02</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0020</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900021.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>tcttagcctagacggcttacctttgctagatcccgccttccgttcgtcggaagataatcgacctgtatgggcaaaagtgtccaagcgcctccggttgggatattgacgcaggcatttacccaggcaatagtttggcgctgctgataaagatcagagggcagcgaggcaagcccgtgatcatggtgctacaagcaaccatgtcattagatacacgacgacctctcatgaagaatgcgagttcgacttgggccatgcactgactaagactttcattctaaaatggcagtttagtaaagcacctgccgcaggctaacaaccccaaacagacccacactagcctgcatgaagatacagatcgccaacagaccttccaatattcagaaatttcgaaatgtgcttatagaggagctggcgtcaccgacatgctcgggtcccactacagaacaggagcgcattgaagcaacaatccgtctatttagtattctctcgtgagccctactcaggtggtgacagaacgaagcgccaggggccattccttgtcaacagggttcgaagtaagtttgagtatccacgggtggccatccagaagatgcttccatcacg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0021</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900022.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>gtggcttgctgttggagagaccgatacacctacgggatttgctttacaggtgcggtagaatcgtttacgtgaggtcgagcaggaaacacctcagttagcccgaacaaaacagtaccggagcgacgccatcaggcatatatcgccaactagcccagccgttccccaaaaatgacctgtctaaacgtcaccgacactagaggacagacttcgcgccgccatcacgttgcagcaaactggcatcgtgagcattcgctgttacgattaatcgcgcaacgtaatgccggattcgctggaatgctcaccctctaggtacaaaggtaggaagaccttccccaggaaataggtttcccgcctgttcggaacttcctatgcaactcaaggacaagctcaaatcaccgagaaaatatgttaaacatgctacccatggcgagtggttggtatgcgtaagaagagaaaactgcttactctttgatagccctatgttccaccgctcgttttaatagttcaccttgggtctagcttaaggtgacgccggacaacagtttggctttaagaggataagaatttattgttggcgacatgtgaccgacatcacctatgggc</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:IA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2022</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0022</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900023.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>atgctcgcttgtgggaaggacctcgcactctgagtccagccagcccgataaaggtctccaactccggaaagttaacaggcctcacattgtgtctagaaatacaatgctgggcggggggtattgatcccgagtctactctcttcgggttggaagccattggggttattaaatgaacttagctgtttgtcataagcatattatctcatagaaatctcagggctgtggccagtaaagcacactcagattttaatattgataggttagcttgcccttagcgtaagtgctgagaagtcgttctaatctaagttatgacctgcgacagggttaattctcacgccggtaatctctgcgattgcgatgcgcgcgatggccgcgcatggatgatcgaaacgttaggacccgcctaatcggtcgagcgacctctccccattacaacggctataggggggtagtgcttctccagctagagtttgctccagcgcccagcagaatccaccctcttacatgaaccctggttcttccaaaaacgcgctgtggtcgacaggacggttaactagatgtcctaccccgcccgctaatttgtgggaccaaggtacaaattcg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0023</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900024.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>ctacgagggtgtttgatttctcattccaatacaagcggtaaagacccccggccaggaatatcaagccttcggcgagcccgccctcccaggcatttctatcaataggtctgaagcgatgttaaagtggcaagctctggtcgtaggtggtcgcggttgacgctcgcttcggtaccgactggctacagagggcccgcccgcgatacatgttgtagcccgattagccacctggtccatctgccctcgtaagtcttcgagacatgactcacacagtccgatcgcatgtcggagccggttttatctctacctgtaaggtgtatgcgaagagacacaaataattacgcttaatgtggactatggggatgggttaagtgagtcaggagatggatgcgtaatcccattgtatgggaacgtcatcttcagacagggagctctccgctactaccgtgctgggacaaccaccttaccatgcagagcgcaccctacagtgagagtaagttcccgaggaagatttttcatttggagtagggaaaggcggttgctaaaacccagtcaccgcgcgcacatccgcctcgcgacgcccactagcctggttcgacgcgtaaa</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2025-06</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0024</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900025.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>cgtcgcccagaggccacgcactgtttaaccaggagaacaacgaccgcttaggaattttgtatgcggtcgagttccatttggtctagacagcactaaccttgagaagacttgtgcccctcgataatgtcacgttatatgacttaggtccgtgagcaagttcaattggcctttgtcttaagactcaagccatcattgaggttggactatgcgcgtgacgcatcccccaataagtcagagatatgttcagtctggtcgtgcgatggtgggaactcccttggcactgttacgggcatcgtcaagacagtactagtcgacggcgaaaggggaggtttcagtacttggaatatgcggccagtgagtgaccgcaggcttaatgacaatatgctcaatgcaggccatgcatctgcatcgctcacaattattcgcggaaaagcatggttaccgcaagcgctgaggtgcgcttgatccaacggcccagagaaggcgtcatcggccagcacggtctgacattctacgtgcctgcaggtctgtgtgcgttagctaaacctatgtgcggattgagtacacaacggtaaccccaggattgttgatcatcgagatctt</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Canada: Ontario</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2024-11-08</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0025</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900026.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ccttaacaactgccacctccatacgaacactgctctcacctccaccgcacttcactccgcggaataggagcggggtttcgtattggttccactatggtcttgcctcccaagctgaacgatatcataacctcaatgacccttgcgttgaatggttggtcaccttaggaaagtgagccactcgttcccgggccgaacatcgacccctcccaatgtgttaatggtggccagaaataggtctgtcttgggtcccgccacctaacatctccatcgtttaatttggtcttcttcaacccgcgctagacagaggcaacatcacagctatgacgcactttgcgaatgagccacgccctgagagaaaggaggccgtggattccctcttgacggctatccagaccacaaatgaataggataatttgacgtagcaaggtgtttattgtatcgactgagtaagagagccagagataaccactacaaattgcactgggaggcggggcccggggcatattgaaacgccgggaccgtgtccaagcccacccgcatggatctgattaataattagtacgagggagggtatcataagcgtcttcaacacgtccctatgtt</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:MN</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2022</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0026</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900027.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>tatgccattggaaatgccaagcatgccgcggcctcaagccttccttgggaagtctgcttccaccttcaatcttctccgtggctattggtaaggctgaacagttggggttccagtgtgcgacagtaccctcctctagcagccttaatggttactatgctccgcacagtctgcgtcgggcgcccctgcgcccatcccgtctgctcatgcccggccgttcgctccctcagctggtagcccagtaagataacagtccaactgcgcgacttaaagtggacgtatctaaggcaacttcccgatgtcaacttctgatgcccctcacgcgtgcagcgctcattcagcccgtcgtggcactcgggattggagccacagctaagaggggtagccgtctttgattggcctgcactgggtatggctgcacttgacttcaagtgcaaaagccactcgcatcgttgaaccctccagcgtcatattttaaaggttgggattctaatttccagaacgtgcgaggtctatgcagaggcagtccaatcactggtcggtacttggcccaaaggagggggcccaggcgcgcttgcatttccagcacaggacgtcgggagcaat</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: North Carolina</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0027</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900028.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>cttgcatgtcaaagatacactcacctcgtaatcaacttgggatcagaccggaaaaactgcgcagggtcactggagaaacgtagaaaattgctttcggtgggggatgccgctgcacctgcctgaccgattcccttcacgttgaacagctacatcgatattcccccgtggatacctcgattcagcattaccggagcggcccagagctctgatccttaattccctggaggtgagtcgcctcggcacaatatcaagggtccaaataagcagatttctcctctcgcatgcttagcagactataaaacgttcggctgctacctccagccccttagaggtttggacatctagcaaactttatagactggtgtacgtgaattcccggcttttagtgtgagtgcattcctaccgggctcgagtgcagggccttagtcgcggtacccactaaaagtcgaggtccacacgtagatgcaatatgtatatttagctccgtgcccctccaatgcatagatgttggtatatatgtgtcggagtgacattattttttgttttaattccatatgccccgaggcactcacgtttggccatattgagaccgtcgagcagtat</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>14-Mar-2023</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0028</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900029.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>atgtggcacgtgctacatcgtgttactgtatagacaggcgaatcatataacaccaccccactttccagattgaagcttttctgagagaacgatctgagcgactttcatttagaccaaacacctgaagtacctgaagtctccccgccagtaccctatattggtaccttggttctacgtgacacgccagatcgggaagagttgcaacccatgaacggaagtaatttggtattgcattttgttcttgcgcttacgctggatgtaggacgaccatggggggtgccgcgccacagccaattcccgcgggtgggtttgtgatgacgtaaaacaacggtaaggattttatcggttaagggatagtatcctgggggaaagaagctagcttctgcgtgaaactcgcggggctaccaacaagctcttatcggatgtcaagtcacctgaattccgcccaaccttataggtgatatatttgcgaatcgcattttcagccattacgttaaattaagggcgccgtaggcgactgccggtcgtaatcttttcagttgcagactgacaaacgctactttctgtaagtgggctaggtaagtttccaatgccttagcctct</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:IA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2021-07-02</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0029</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900030.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>ttcctcgaacttcagacggttacagttcaagtgggtataccggagatgttccgccggtaaccttgattttataagcgtgaaggaccagttacttctacgtggtcgccgttgggggtagggtacccaaagaagcggggagaggcgcgtcaaatcgaacatcgaaataaacagccgagggcaattgcagtgtctggctagcgtagaccttcatgggatgtaaattccttcccaccattcgttaccagagattctatgcactaagccccaccgtgatccctgccctacactacagactggcttcgcggggagatcaaggcccatccaatctggattccacttggctagcaagtgtcggtaatagaaacctgaacgctcatcgtttctagattcttaaaccaggcggcgtggaagcctactgaatcacagacacaactttgaaaccgttgcgtacctacatacgggtcatggttcaatccgtcagcacatacgaaatcagccggggttcacccagcactgcccttcagtgactttcgtccggacgccgtcctgtgtgagatcccgaatactgcctttaacatatgttagttccgttcgtctaggtta</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2025-06</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0030</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900031.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>aaatgcgggtatttaaaggctatctatccagttttcgtcgatgcgctccaaatcagtagtcacgaatgtaagattgcatgccgaatgactgacttgtaatccggttgcgtccctaattgaagacgccgagggcctcatttcaattagtaatttcaagagtgtaggttgcgaccccagttgttaacggttcaaactccttgtccaggccggacgcggatctatcggggaccagacaacgggtaagccggtatgtcgctgtgatgcgaccggagatgtctggcacatccccgactttggttagttctattggggcgcggtaaagtactgtctgggtagtatatcacagttcgcagctacctcatggtgtgccgaaaatcatgctacctaaggctggtgtctggcggatatagggagaacgcgagccgcgtgtcatagcgttgtctcaagggtgtctcttttgcgaaagtcaactataaggacctgtgattcggtagggtggcgaaactcgtcgtatctacatcattcggcttataccgcaacaggtggtccagatgcccagccatgcgctttagcccaaccctattgcctgcgatctgtaaggcc</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0031</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900032.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>gcgtctgcaataacactcacagcggttctcaaggtttggggtcctgcatccccgtagtcttcgctacgtgagccgacagggtactctcttgttgtcaagtggagtagctcctgactggtccacaatctgcgtgtgccacaggggcgtcatgtattcgaccccgtcgttcgctgtcccaccacaccccattgcaatggacaacactccagcttctcgagctccgttttactaggtatgaatcagaggcgcttacttccccgctcgcaaccagtggatacgcttcaatagcaaaaccgaacttggtcatacgaagctgtaacccgggcgacagaccctgccggcactcccgtcaactgggtcttagagtgaacacgctacaagcctgtggaacgacttgtccacttagacgccctcttatagcaggcgttctctctaggaggatttgcccgtatttcttgattaggacctgaatatcgtcacttgactctctccgtacggggagtctctacctaaacaactttgatctctgacatttcagacttggtcctggggcgcctacgctggaaaaagctattaaagccccccggactaccgtgcggaatt</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: North Carolina</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0032</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900033.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>gcctgatgtgcgtatggtgggcggtggcccatatgcctatgcaaggcgatattgcagtttcatagcgggcacccatgtcgttgtgtataaatattggtctgtcgcgacacctaatatcccggagtcggcccaacctattccaatctgaggtccgtggaagccataagatagtcatgaattcttacagtcctgagtatcaaggaaaacggcgtgagctggcgtcggtcgtgcttcccgagcgtaatggggctaagacttgccgacctacgttatgttgggatacatgccacctgttagaaacgtcgcgtctggacatgtacaagtaccctaatgagacgcgacacatctggcgacggcagccgggctcgactgtctccgatggtatactcgtatgtgggccctcggattccctatgagaattgtttccatattagtctagtccctactacgtgaagtccacaagcgtatacaggcctaaacccaaaactcacatcacatatcatcccaggccggaaacaccctcgggtctctgtgtccagatctaaaaatatcatcgcccgttatgcacgttcgagagcgatcaatcgtaggagaagcactcac</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0033</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900034.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>gcgtattcgattttaggagcccacgaacctgcacagtaggtacgcactgaaacctgagggcttcgactgtgattatggtctcagttcttcacacttttaggcattgacagtttcgcaggttcgtttcggcaaagattaatagtgcgtttccatgatcaaagttccgggagggtgagccgggcctactcatatgaggagaggcatacttcgggttcactgtggtttgcgcgtaggcatgaannnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0034</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900035.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>gcgccaagccggcaaggtctgacccactcccggatgccatactgggagaaggacctgccaactacatgtacgcatcccatatccaggttatcttagcccctataagcgaggcctctgtatgatgtcccacgtagtaccggtccgtacgggctatcgatttaataaaaccaggaaaacagatggaccgttaatcttatggtccggacgaccctttcaaccacgtgttgggcatggtacttacgttcattcagcgttataactctttcccaattggccccaaccggttgggggatttatcacagtttttattggccaccccagtcagttccccgttcgtaaccgcctggtcgaagtccttcgctccagttcatcagtgaggagcgggccaatcggatagacactgatacagcagactcattcccctataagcgaatcgtaaattataaccgtcatgaggacgcttcccctttctctgatatccggtcctattactggaggtggtggagtataacctcgggtcaaagaactcagtaggcggccatcctacgtactaacgatccggctacaactggctcaaccaagatcgttactgtgtttgtcgga</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Iowa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019-03-14</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0035</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900036.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>acagccaggctaacgttaggagccgttactgtgcccaatacctgtcggttttagttataggaaatccagtggcggacgctccgctacgttagagacatgacccgcgatgtataagagcacaaggcaaaactataaagtcggtgatgcgagggtcgtagtactagccggccaatggttctgtctcggtgggcgcttgtgtgtggccctccctcgtatttcgattcccctcctctaattgcctgacggagacacgtactcgtgttgcgctataatagatgactcgccctgacgtacttgtgcgtatcgcctattacacggaggctcagaggacacagacaatgtcgtaccgcgtgggcggaccgcctgtagagaacaatacaaacccgagggggtacttgccccaggtatcgtgaagcaatcgagtttagcgtcggttgatcgtgagtcaaattcagctctcgcaaaaacgggacactacatccccccggggtgacgagaataggcctaggtggtctgaaccatcccgtaccccgatagcgatattgtatgatgaaggagggacctcagtctatctcggtccgaagtgaagtatcaatatttacg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Canada: Ontario</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0036</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900037.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>ggcaccttccaagtgctaactcgtcatacgcggggccgacggggtcaagtgcgcattgctcgctaatgccaaaccgccctccgtttatgagctacgggtcccctttgcctagttcgttctgcgctgtcacccatatggtagtaagtacttggtaccaaagcaaagtccgagatgggaaggacttggtccggtgcctgaagacagctgataatttgattatgccgtatcctccagaggtataagagctctataagattggccaggcgtagcttcattttcctgtatgttcaccggcggtcgcatgtttgtctcggcgatgggtcatacaggaggtcagaaggttttttttatggcaaatttcaacgtgtacgatccatcccggggaattttccctccttcagtaaaggggtcagaatcaacgtacggttatagacggtgtaccaactcgggggcttggtacaaacatagatacggcactcgagataggggatcaactggtagtggcatgtacgactatctaacagtccaacacctattccacgaaaacgtccgtgtcgtttcgccggtgccaagagacgaagatttagtacatgatggactcat</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2022</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0037</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900038.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>ttaacgcgacacgtcctttagttaggacgggttcattggcgggtttatacagcatattagaattactaccatatgcaagtcgaagaccccagttcctgactgttacggcaccttacaatgccgtctgtgcctcgcgcaatgtctcggtattttagagccgtctcatggagaatcttcctctagtcgatcaactaagttacaattccttggacgtcgacgatatcgattcgtcagtgagcgcaccgtacaataaggggatcagggttgtgcgagatttggacacacaagtcctgtatcacactctgcgttaaccgacgccctgaataccgaatcgaggcttctcgccgaagtgagccctatatgtctaggatactatgagatggttgcatcgcaagggcagcattccccctcgagccatagggcatttcagaggcccaaactgacacccgcttttcactgggctatggatgatcactctgatctggaaagtacaccacgtttgaacaatgccgtccttccacgtgtcttgtactcagacatgggtaaggtcacgcggcaagcccgaacccctttgaaacgccccgtgcaggatcgcaggacctg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0038</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900039.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>gtagagtaattctgcggtttagttgaccgtgcctacccgttactagcgtgagggaccgttgcatcaagttcttcgagtcccgaacggaaagactcttcatacgagatctacatagctacaagctcgcggggcaattgacgactcaagaataattgttaacatcttacgagcgaggaatccttcatttggtagcgcaattgttaaaatttccatgttcatgactacaatagccgcaactgtcagtagtttctccgcctgtataggagtaagtattattgtcgaatatgacgttgcttgctacgagacggcgcattcggtggatagagaaaattgattcattaaacgaatctaagagaaactcagcaggactcggtttaatcatcgctgaggcttcagtcgcgacctgtagccactctaatttgctagaaacgaaggagagaggcgatgtcaaaaccctctggcctcagggcactttccgcattgggaagcatcacagagacggaccctagatcagcgggtttcactataagcggtgttaaggtcccaaaccacagccatgaagatctgaacgattgcaggctctagtagagtcagtatcgttcc</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2024-11-08</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0039</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900040.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>tgaaacgctagtctacggctggcttgagttaactccgagccgtcaagagtaggcgcatacccaccaatcaagtaacaagtacgagaacggcggactccggtgacctttacgacaatagtgcggctctgatagtagaagtacgcctatgatctgagatgttttggaaacctatattgtggacggcactgtccggagactctcgcaatccgtcatgctatttcatattgcagaaggacgtgaacattgtaatatttgggatcgggcattccggaacccacgtatctgccgtataatgttctcgtaagtgccaggtgggggaatttcaggtccgattacgtgacaagacgaactttcggatggtgggctgcaccctttcaatatcaacttcgacaagattatttaagcgttgtgtgcttatgcctaccttaacgctagctcgataacgagggcctctagggatcagtgtacagacggagtcatacggttaagatggcccgctgccgtaaggcctcggtctcccgcggctataccccaaagcacttgtgtagttctatactccaatcacggcggatcgcgaaagtctactcgtgtccaaggggtcac</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Iowa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0040</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900041.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>ctttcgccgtcatagtaagggaaggcctacgccagaatagagcgccgaggtcaggtgacgcagtggcaccgggttaccagaaaacgaacagcaactagggagagggggatgtgcctggggttttaatccgtgtcccattcactgcgaagtcacacaatgtagcgtaagtcctgccaatatatcaccggctatcccattagctagggttgggctggtgatcggaggacattccccacttcgatgtacttttgagctggccagcaaccgcactggaggtgtaatagtcgtctctattgcggaggatacttttctcagcgatccacaagtcgggctttgccggattaaaatattttggctaaaccaacctcagtgcttttagatgtggcagcgcccgggaaggagagcgacttaatggggtgtattcgttggcggtaccgacaggttcggcgtcttcaatgggggtatgctgaatattgccccatcccattgcgttgagaccacaacaaaggaagctaagtttgtcccgatagttatctgcaaagccatcctaaagcttatacctacccacccatatacggggtcgccacagcgcttgtagtcacg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0041</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900042.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>aaggtgcgtatctcaccaaaagaaaattgggttgtcataaacagggtacctctttagtcgagtgcgccctggccgctccatttgtttcgaacataacgcgttgccacggatcggggtcttgctgcgttgcgaactaagggaggaaacaactaatagagggtggcatcacatgcctatgcagacacacatttccctcatactgagtgtcagaaccgtctatcgtccaattgtaaacacagcgacgacgctgctagctgccggactaatcggatcccacgggagtattgtcacgtgacgcgggccgtactactagaatacggaagcttgccatcttacagacgagtggtaagttgaggacaagggtgtgcacggtttaacgacccctattgctctataattgaatattccatgacaattgagggtatagtcacgtgcaatacggcgtccatgcctctcgcaggtgttcctataatccgaagcttaaactctcacatacacttccccgtacaaaacacctaagtttctgtcaagttagtgtagcggcgtcctgtcaataacagcaaaaacccactgggatacgccaacctatctagcacccacttg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2021-07-02</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0042</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900043.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>tgtctcgcccatgtcgttgctccttgccccctcattgctcccctaggaaagatgagcctgggccccgcattagccgaagtcggtaggcgtagggaggaactcaggggcgaatgggggtgcatggtttttgttaagtgtgttcccgagttagctatgaatctacggaagggtagcgagaactccgctgtagggggagggggcacagccaatgcactctatctggggcgctcttttttgcgtcttacttaaaagctcgggagcccagcaattgaaagagacgtcacgtatatgttggtatctaaagctgcgccaaacatcgcggtaaggtgcagccgggtgcagcctaacgcaagatctccggctgttgaccgtttccacacccttcccggtagtgataaggccgccttgaccagtcttcgtccatccttgctgcccagcccacaaggtcggaataagtgacatgaccagatccttttcgttcggggatcacgcgttgattacgttgagattaagccggtcccatcctgtgtaccccatatcccgtctgacgatctaggagacgggaggtatacctaaaccatacgatcgagtcgctcactcacg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:IA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2025-06</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa domesticus</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0043</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900044.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>ctccccactgctgatttattatcagtattactgccgtatacggttcatcgtcgagagtgttatgctgggagggtcgctgagagagcgaatcacttcgtcccgtgttaagaccagagggctgacccccttaggcattacgtattcacccacgactgtccactcggcacggcggagagctctagcagagagagcatatttctagaacatattccccacccagcaaggagccagataacttaggcggacataggggttacccactcggagcagctagagcataccctgaattagtctgtttcctaatcatccaggattaaaggcgtcgacgcgatctcggattatttgtttccctctattagagttggagtcgcgccccccacagacctgtaccccacaacgcggtcaccttctgtgagcgacagaagtgaaaatgagtactcgattaggatgtggcccccgtcaagcgggagaggtgattggcgcttgctctgtggcggatactttaggtaggtaagctgcgcattggtactaaggttttaagatggcgagaaatcgggcccttgactcgcgcaactatcagatcagaacgcaaacgccctgacg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019-03-14</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0044</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900045.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>atagagttcacttggatacaattctcaacaaatgtgtcctttaactagatttgttagtctaccagaggctcgggggattgtgatagtcttggcggctgtattttatggagctggcggaaacattcataccgacattagtttcgcagggattcagacgtttttcgttgaacgtgcatggtgatccagacccgaaagggtggcccaacttgcgcaacacgtagctgtttggacctggcgggtcaaagactacactgagctgtcacctcgccgtgttccgataaactggcctctggaggggtcgccacgagttccagcttaacttccggcaagaagagaagggggccccgagtggcagttatggaacgccaggttgcaacccttcacagtcccagtcgagggaaccaagtataaacatgcgcaccagggggttaaggccatattagacaagcgttaagtccggacctttcgggaacctgttgtcggctcgtgcaactggaggcatttaaaactgcaaaaggtgaggtttaagacatactaagcaagaacctccatgcaatccaatgctacttgcgttggacatgtagctagcagctcggcccggca</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2025-06</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0045</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900046.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ccgaggtctacatcaaagggtcatccgtctcccgtctcgatgactatagcaatcgtcacggattcgagctgacgctacaaacggccgtccagcgcggacgtacgatgaatgtagggtcgtagaggccagtcaggcaatgacgatgtgtcgaggcaatttcattacgggtgtaggtgcaacgggtcagtcgattgggtattctacgtttttgaaaccttgagggtgtgtgctgaaaccacagactcctatggattgtacgtccagactatcatcatgctacttagtttaattactgcaacgccaccggggaccacctagggaagctttgttacactcacactccattctcgtggcaccccatacccgcttagtagttcctcagtgcggcatgcagagcctctagtcaatttgggcacgccacccacggagtggttctagtaaactggaatcatcgccacatgaccaaacagtgtccgttcggatcgattatacttacttacacaactcccttaagacgctgaagccgtgaggtgcgtgctaccaacgcaatttaagcataacggaagaaaggccggtcgacgatgaaacgtgcgtatttggtag</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Iowa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0046</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900047.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>atgcttcatattacgagtaatagtgagatggaacatccagaccacctttctaaggttcagaaagaatcaatatagggaacagccaacggatacagagcgaaagatgatcccagatttcctgagtaggaagagacaacagtgactaagctctcttgttcggaccaacgaaccgctatgggcggtaccttttagtctgtgttcattatccaaacccctcaggcagcacaggaacactgcagagatgcttcttcccaactaatggggctgctcacgtctccaactatcttaatcgccccgtgacagccggttccccgcccatttacacaatatgcaagtctgccgcattcgcatggttgcagctgtgcagcctgaatgtagaactggaatattgaaacgaggctactatagccgagatccataagtactcggattacacttcaatttatttacgaagaatgcaagaagaactcgtatcggtgctgggtccatttcatcgctttggatctcgcagcaagttgcagtgctttgctcgattatcagtcggactttactcgcttagtactttgactggtcgcacacgtaaggagggaacggggtgcttaa</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2022</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0047</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900048.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>cgaatatctctccggtttctaacccgtagatgctggaactgcttggagtcaggattctgtgagaggcagtagcgttcacatgtggactcattgggggcagtaacagcatgcacgcacagagccggatggtgtcggccgtcgtgttaattcgggaatttgtatccatcttcacttcggcatccgattttggataggctctgactgcggtacccctgtttctgatactgcccctgaacgtactggatcacggagatgctgagtctgtactgggtcgaacgtttacggacttgcaaaagctggactggcaggcattagtctgaaacgtgctttactttaggaagtattacatgcactgtccattataatagttatctcgagtacttgcggttatttgaaagctactaacgacacacgaacactatcattaaagcttaacaacagagacatcttttccaaaggtcactaccaatgtgataactagaggcaacgccgcatgagcggaagttaatagttaagctgtgccccctgacttcaatgacaggctggttaaagatccatcgatggaaggcccgtcgcacggctaccgcaatcgtcaagaaaaaa</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2022</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0048</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900049.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>cacctccccctcactagtgcgtaaggatttgtcgagggacttagaaaggtcagattatgatcaagaatccctttcttcatgctgcgtcgcgtggttgacgaccagggccgacgaccctttatcccatatacccttttgcaaggtgcccttacccaactccgaaacgtgagttgctgacgttatgtttaaggcccggcaccttgtcgctcgcaattgcaatgtattccctggactatctaccatatacgtatactgagttgtagtgggactttcccgaaatgagcagtgttttatccaagctacataagtagctcacagtacagttagcgtcgcattgctaatccgtttacgcgaattaggtgacacataatcgactgccgcccgagtggttctcataagctttgaaggcaccctgaacaaatcaactgcctatatgtagaggcggaggaggggtctggaataggcatcggagacttgagacaacgataccagactagagcatccacgtcgtaagaattttaccatgacaccagggataaccatcatgttccgcgacggccacacggatcgcccgagattaccaaccgtccgcatgctaggcca</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Canada: Ontario</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0049</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900050.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>agcgcgggccagcaattcgggagagggaggcgggacgggcccgtgtattgtgccgccaaataccggggccaatcgtaattgctaccagcacagcctgtatagacgccgccatcgcacggcgctgagttgcatgcgtatgaatcggctaacaaccgcgggggcaggttgttgctgggaagaccttggttgtgggggtgtctccgaggtcatagttagcctagggccgagggggggaattatgccatgcgccaaatgctaggcaaacttaacatggctcaacctccggggcggacaaatacgaatgcactgaaaggacttaggcctattgtgctatctacccaaaccaagacgccaaagcatgagctgaaatgcgcgctccggcataccgtctcacttatgagtcttaggagggaggtactgtgaggcagctgtgtctccaggtgtgcggcgaatatgtttcactaagcgcctcacgcccggcataaccacatcaagcggcgcggccgattcaagcggtctcactctaatagtcctcaaccgctttggcctattcaaacagctcttgtctcagacaaatcttgcaaagtttataagattggagcg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Minnesota, Nobles County</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0050</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900051.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>cctttaccgtccagcgtattcattaagtaggggaaggttttcatatcatggagcagcgctcgtctccgtctcagtgggagcctgttgcgggcattacgctttagcaggctggggggtgtgctgcctatcgggacatgggccgtcatagtcctaataatggcacgtcgcttagctggcggacaggtttgggctggatcgctcagagagagatagtgtttgggcgcgtaaccgagtgcggttnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: North Carolina</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0051</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900052.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>09-NOV-2026</INSDSeq_create-date>
+  <INSDSeq_sequence>cgagagtaacaggagggcaccatagtctagtgctatactgcacgcttaagcgaccatgccgaccgagtcttactctgggcacgaatgggtctcatcacagattagagattaaattttatttctccgattcgaagcaccaaagccttgttccgatgaacgcaggccgtgcgtccggccagctcttgagaagcacccatcccatccgcttggcgactcagggtttcagccggcgcaatgattggcgtccaaaccctcgatttgccacgttcgagcgtaggcaatctagacgggctttacagtcaggggggaggagcggtccggaatggtcaagtgaacccaggggactttctgtcgtgccgtcatcacaacaccacacgtttaatcagcaatcgtaatgcagatcgagtcagatgtacggaactgaatgttatatacccgccgaacggtcatttcctaaatcaacactatgtatccccgacactagacatagatggggtggccacccagccaccctggctgaaatacgtggctaatttttgaagcaggaagaagtaactggccggttgagaagttcgttcaaatgcgtcatatatcggcttataa</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA: Nebraska</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2023-0052</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900053.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>17-MAY-2025</INSDSeq_create-date>
+  <INSDSeq_sequence>ggaatggagcaaaaggagcctgtgccgccatacgtcgcgcactggtttctagtgtgcatttccgcccttatgcagttttccagtcatcctaagtcttgagtcagcgtgacgcttagtaggggtgacatcacaggccacattttttcggagccgaatttatgggctgcccagttggcgggaaaggcgaggcttcgatgcatagtgaagcaggctatgataactccccgaaggctcacatagttccattggggggagccgcaattcggggcgcgagcaagtcacgaacaccaggggtcggatgatataactacatgtaacttcgaataacgagtttggccggcaatcactgggtttgtacgtcaccgccactgagatcacagtctaccactctcgtctctggacggaggagctcagaattaagttcacgtttgaacctggtatcactagcgtgtttcaggaactaaatgatggagacgaatgtcttagaaagacttcagaccagtattgatgtttacgcccatagcttgcatcgcgatacagtattacccgcgtaacctcaggatctttaatcaggtgcttccgccagtagcctgcgaggagcct</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value></INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2024-0053</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900054.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>aaacgaaggagtcgaaatgtcggattacacgagtgaatttttgcggcccccgctttaagcgcagcttaccaccctaacgaagacaggcagtcatggaggtacttatgcgtagcaagatcaacgatttttgatgccaatcgttaagacctagatggcatctacctcgcttacgcatcaacataggtattaaaaatagatctcgagactcagggctatgagtaaaaaaattgtgcccactgatttctcagccacttccgcgcttgtcgccctgtggagtgtctcctaacaggttccactccgagtgtgacgacgaacactgtttcgtctatttcattgcgtcacccatttctgggtacggatagcgctacgtggtggatgtgctatacaactactattgtcaaggacatgtaccacttaagtgcgtctgtcagttggcgcgcttcatatatgcatacggtcgtcgttgagcgttttactgcaacagtcaacgatacttcatatgtccagaaaaccttaagcggcggtgaaatgcgttgataccttccggcgctagggcaggccaagtcgggaaaagtccgccgtaacgaacgtgatcgggcaagt</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:MN</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2018</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2025-0054</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900055.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ggcgtatacgtccaacctggttttaggtgtgaaatggggtctggtatgggtggtctggtcggccttaataacgtatccaatgtcgctatccgctgtcaaagtaggttgattgtgtaatctgcgaccttattggacccccgcacagcccaccactaccaccacagggcgcactacaaactgtctctacccacgatagagcgaactttgaatacttcgctaccaagtagtgttagcgtcgcttgatacaattcagactaagttctgactgtagaaacgcgttacaaggagggtcgtttgaggataccagagggcgtgaaagtataagtgccccggattgcatagctaatatcccagtagggtcattcgttgtttgttattgcgtcatattgcgaccttctactctatacccctaatactatctaaccctcgatgaagcggaatatcacagtgcataaaacacgttcgacaaagtgatgtttctgcgctcccccaattcagagccgtcccggaagtaaatgtctagcaagtgaaagaacaaagtccaaccttacagtactacgaagtagttctcagcagactagttagaaggccccacgcggagga</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2022</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2026-0055</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900056.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ggctggctaacgttaaattgctagcatctcaaaagactcaaggagcgttgttcgaaggatcatagaagcaggctgattgcagggcgatgattcgtagcatatgggaacgtttagcacataggtaagccatataagtctctatcatctccattgggacagattgaagggcgttcgagatgactgggttgatgccctgagaactctgtggtgggtcgcgttgcgcagagtgactagcgaataatctcaatgcggtaagcgctactgcgcgcttcaaacattacacgcgtgatgcccacgacgctcacagttcgattggcctcgtttggtttgcgcaccgcagacgaataaacactgcaagtgcaaggcgactcaagccctctggatctgatgacggagcagggtcgatgccttcggccgcgcataacggatctattagcgagtgtagttgaactacgaccttacaagcatcggacacaatggggttcgatgttgacgactgttaaatgtcgaagttaaaccgccgtgaaggttacggagattcaattggagaacctacccatctatgctcggatatggctgcgcaatagagtaggaccgcagatg</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2026-01-19</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Sus scrofa</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2019-0056</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900057.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ctgcgtgtacggccgcgagtcgcgagatcccgagagacctggattatatagttttctttgtagttagccgtcaatagggtaaagaaccagcggtgtcatagaaacctaccgagctcgcctcttagaacgagtctttcgaacaccttcaacgattccgtcttacacacttagcgtacacgcgtggcagcccaactgtcgtttgctaggcatagcctcgcgacgtcaggtcccgagactgggagtggcaagcctggtccagacgccctcgatattgcttgaaatgtcttggatatttccagaaagttaacaccgaaatggtcaggatgcgagtgactgagaatttggaactcaagagtcctatgagagtgctgcggacagatcggattaaaatgggtacactatcgccttgccgaagcgccggctactagtaacaacgcaccaggatacatatctttctgcccgtgtagtcagtcgacagagtcctctcccctatcgttgcagtcaatacgagcgggggcacctagatgacccgtcagaaacaccccgttggatcttatcttacggtagcatggacttcacaactcttcaccatccctcttctgt</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA:IA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>Feb-2020</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2020-0057</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900058.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>ttcgccagaccaaccccacttccatcccaacgctcaatcgaaaatgagccaatctagcctcgatcgactgacttcagtcaaagagcttacgggccggttgagtaaacaggcaactggtcgaattcgacccagctggacgtgactgcgctataggcatgcctttggtaatgtttggtggaacgaaagggcccagaaatcaagttgtctacttgcaacgttatcacacgggcgggactcacatggtaatgtatgtcccacttatggttggagtgtgtatgtcgaaaaatgccctcacttggcgagcccacgcgtgaaggaactcaccacgcacctgttcaacagcgagaccagggggcgtcgtggaatcatggaccgacttcgccgaagctatttcctaagcgaacggaactaatagcatcctctactgtctcgcttcaatagcatgcaaatgttatcgaagatcgctgtcatcatcacgatgagtgtagctagcgaagctattgctgttcgcccactcgtttgaatctattcttacggtatgttactttcggggattcaacacaaccaaagcgaggtaatcactgcaattaacgccccttgctt</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2019-03-14</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>Homo sapiens</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2021-0058</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+<INSDSeq>
+  <INSDSeq_accession-version>PV900059.1</INSDSeq_accession-version>
+  <INSDSeq_create-date>02-JAN-2024</INSDSeq_create-date>
+  <INSDSeq_sequence>acaactctataggcacgctcgcgactactttcggcgacgttcctcaccgggtgacctacagtccgtgttgagtggtgggggcggcaaatgttcacacatgtagtggtactccttcagacaggagagtgaacccctatacgctcggcccctgctgacagctatcggagcatatacagtgaaaaaacttgtaagggtcccttaacctgctaatggtgttcggaataacccgagcagaaatagacctcggtcgtaaatcactgcacggtcgtgtttggttgtctctagcttcacattggtcaatctcggagctatacgaccactaatggtctgcctccacgtggatgaaaccggagatgacgcgcgtgacaccatgttacttacggaccggtagctctccatcaggcctcattttgaatactagtccaatcaggaaaccgtccgacgccagcaccagtgacagtaagacaaggggtaagaactgcgggtttgctccattggcccgtggcaattaggtagagacggctgagtaagtcaaccgaattccatatggcagtttcgaactccttacacgaaatgtccctagtttggggggtgcacttcgag</INSDSeq_sequence>
+  <INSDSeq_feature-table><INSDFeature><INSDFeature_quals>
+    <INSDQualifier><INSDQualifier_name>geo_loc_name</INSDQualifier_name>
+      <INSDQualifier_value>Iowa, USA</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>collection_date</INSDQualifier_name>
+      <INSDQualifier_value>2024-11-08</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>host</INSDQualifier_name>
+      <INSDQualifier_value>swine</INSDQualifier_value></INSDQualifier>
+    <INSDQualifier><INSDQualifier_name>strain</INSDQualifier_name>
+      <INSDQualifier_value>IA-2022-0059</INSDQualifier_value></INSDQualifier>
+  </INSDFeature_quals></INSDFeature></INSDSeq_feature-table>
+</INSDSeq>
+</INSDSet>

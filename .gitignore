@@ -1,0 +1,11 @@
+/target
+/data/*.duckdb
+/data/snapshots
+/data/refs/*/
+/cache
+web/node_modules
+web/build
+web/.svelte-kit
+web/preview.html
+deploy/.env
+.env

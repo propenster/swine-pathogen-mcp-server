@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwinePathogen Sentinel</title>
+<meta name="claude:search" content="Design preview for SwinePathogen Sentinel, a chat console for US swine pathogen genomic surveillance (PRRSV, swine influenza A). A slim corpus bar shows record counts and the 1991 to 2026 span; below it a conversation where questions trigger tool calls to MAFFT, IQ-TREE, FastTree, NCBI and a local sequence corpus. Shows streaming thinking blocks, live tool traces and inline result tables and phylogenies. All figures are synthetic placeholders.">
+<style>/*__APP_CSS__*/</style>
+<style>
+  .demo-note{background:var(--sev-med-bg);color:var(--sev-med);padding:5px 20px;font-size:11.5px;
+    display:flex;gap:7px;align-items:center;flex:none;border-bottom:1px solid var(--border)}
+  .app{grid-template-rows:auto auto 1fr auto}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="demo-note"><span>◉</span><span>Design preview — scripted playback with synthetic data. Click a suggestion or press Ask to watch a turn run.</span></div>
+
+  <!-- ─── corpus strip: the only persistent chrome ─── -->
+  <header class="app-bar">
+    <div class="app-brand"><span class="brand-mark">◆</span>Sentinel</div>
+
+    <div class="corpus-strip">
+      <div class="corpus-stat"><span class="n">84,112</span><span class="what">PRRSV-2 ORF5</span></div>
+      <div class="corpus-stat"><span class="n">9,340</span><span class="what">PRRSV-1 ORF5</span></div>
+      <div class="corpus-stat"><span class="n">31,668</span><span class="what">swIAV</span></div>
+      <div class="corpus-span">1991 — Dec 2026</div>
+    </div>
+
+    <div class="topbar-right" style="margin-left:auto">
+      <span class="corpus-sync">synced 2 days ago</span>
+      <button class="btn btn-icon" id="theme" aria-label="Toggle colour theme">☾</button>
+    </div>
+  </header>
+
+  <!-- ─── transcript ─── -->
+  <div class="transcript" id="scroll">
+    <div class="thread" id="thread">
+      <div class="empty" id="empty">
+        <h1>Ask about 35 years of swine pathogen sequence data</h1>
+        <p>Trends and distributions come from the local corpus. Alignments, trees and
+           classification run on demand. Attach sequences, trees, alignments or tables.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-demo="trend">Which PRRSV-2 sublineages gained ground in Iowa this year?</button>
+          <button class="suggestion" data-demo="tree">Build an ML tree of L1C.5 from Iowa, 2026</button>
+          <button class="suggestion" data-demo="fasta">Classify an uploaded FASTA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── composer ─── -->
+  <div class="composer-wrap">
+    <div class="composer">
+      <div class="dropzone" id="drop">
+        <div class="composer-box">
+          <div class="attachments" id="attachments" hidden></div>
+          <textarea id="input" rows="1" placeholder="Ask about lineages, trends, or attach sequences, trees, tables…"></textarea>
+          <div class="composer-row">
+            <button class="attach-btn" id="attach" title="Attach any file"><span>📎</span></button>
+
+            <div class="model-picker" id="picker">
+              <button class="model-btn" id="model-btn">
+                <span class="model-dot"></span><span id="model-label">Qwen3 4B</span><span class="chev-sm">▾</span>
+              </button>
+              <div class="model-menu" id="model-menu" hidden role="listbox"></div>
+            </div>
+
+            <span class="composer-hint">Enter to send</span>
+            <button class="send-btn" id="send" disabled aria-label="Send">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ───────────────────────── playback engine ─────────────────────────
+// A scripted stand-in for the SSE stream. Each step mirrors one event the
+// real transport emits, so the timings here are the timings the UI has to
+// cope with: thinking before anything is known, tools resolving out of
+// order, and a long job that reports progress rather than hanging.
+
+const thread = document.getElementById('thread');
+const scroll = document.getElementById('scroll');
+const input  = document.getElementById('input');
+const send   = document.getElementById('send');
+const empty  = document.getElementById('empty');
+const attachments = document.getElementById('attachments');
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const el = (tag, cls, html) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (html !== undefined) n.innerHTML = html;
+  return n;
+};
+const atBottom = () => scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120;
+const stick = () => { if (sticky) scroll.scrollTop = scroll.scrollHeight; };
+let sticky = true;
+scroll.addEventListener('scroll', () => { sticky = atBottom(); });
+
+let busy = false;
+
+async function typeInto(node, text, speed = 9) {
+  // Streams at roughly token granularity rather than per character: a
+  // character typewriter reads as an affectation, word chunks read as a model.
+  const parts = text.split(/(\s+)/);
+  for (let i = 0; i < parts.length; i++) {
+    node.innerHTML += parts[i];
+    if (i % 2 === 0) { stick(); await sleep(speed); }
+  }
+  stick();
+}
+
+function addQuestion(text, files) {
+  empty.hidden = true;
+  const q = el('div', 'turn-q');
+  q.append(el('div', 'avatar', 'You'));
+  const body = el('div');
+  body.append(el('div', 'text', text));
+  if (files?.length) {
+    const att = el('div', 'attachments');
+    files.forEach(f => att.append(el('span', 'attachment',
+      `<span>${ICON[f.kind] || '🧬'}</span><span class="att-name">${f.name}</span>` +
+      `<span class="meta">${f.detail || f.n + ' seqs'}</span>`)));
+    body.append(att);
+  }
+  q.append(body);
+  thread.append(q);
+  stick();
+}
+
+async function runTurn(script) {
+  busy = true; send.disabled = true;
+  const a = el('div', 'turn-a');
+  thread.append(a);
+
+  // 1. Thinking: open, streams, then collapses to a summary line.
+  const details = el('details', 'thinking');
+  details.open = true;
+  const head = el('summary', 'thinking-head',
+    `<span class="chev">▶</span><span class="spinner"></span><span class="live-label">Thinking</span>`);
+  details.append(head);
+  const tbody = el('div', 'thinking-body');
+  details.append(tbody);
+  a.append(details);
+  stick();
+
+  const t0 = performance.now();
+  await typeInto(tbody, script.thinking, 26);
+  await sleep(220);
+  const secs = ((performance.now() - t0) / 1000).toFixed(0);
+  head.innerHTML = `<span class="chev">▶</span><span>Thought for ${secs}s</span>`;
+  details.open = false;
+
+  // 2. Tools, resolving one at a time.
+  const trace = el('div', 'trace');
+  a.append(trace);
+  for (const step of script.steps) {
+    const row = el('div', 'trace-step',
+      `<span class="trace-mark"><span class="spinner"></span></span>
+       <code>${step.tool}</code><span>${step.summary}</span>`);
+    trace.append(row); stick();
+
+    if (step.progress) {
+      const bar = el('div', 'job-bar', '<div style="width:0%"></div>');
+      row.append(bar);
+      const fill = bar.firstElementChild;
+      for (let p = 0; p <= 100; p += 4) {
+        fill.style.width = p + '%';
+        await sleep(step.ms / 25);
+      }
+      bar.remove();
+    } else {
+      await sleep(step.ms);
+    }
+
+    row.innerHTML = `<span class="trace-mark trace-ok">✓</span>
+      <code>${step.tool}</code><span>${step.summary}</span>
+      <span>· ${(step.ms / 1000).toFixed(1)} s</span>`;
+    stick();
+  }
+
+  // 3. Answer, then any result card.
+  const ans = el('div', 'answer');
+  a.append(ans);
+  await typeInto(ans, script.answer, 8);
+
+  if (script.card) {
+    const c = el('div', null, script.card);
+    c.firstElementChild.style.marginTop = '16px';
+    a.append(c);
+    stick();
+  }
+
+  busy = false;
+  send.disabled = !input.value.trim();
+}
+
+// ───────────────────────── scripts ─────────────────────────
+
+const aggregateCard = `
+<div class="card">
+  <div class="card-head"><h2 class="card-title">PRRSV-2 sublineage share · IA + MN</h2></div>
+  <table class="data">
+    <thead><tr><th>Sublineage</th><th class="num">2025</th><th class="num">2026</th><th class="num">Δ pp</th><th>95% CI on 2026</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">L1C.5</td><td class="num">21.4%</td><td class="num">33.8%</td>
+          <td class="num" style="color:var(--sev-high);font-weight:600">+12.4</td>
+          <td><div class="ci"><div class="ci-track" style="--ci-lo:30%;--ci-hi:62%"></div><span class="ci-text">30.1–37.7</span></div></td></tr>
+      <tr><td class="mono">L1H</td><td class="num">34.9%</td><td class="num">28.2%</td>
+          <td class="num" style="color:var(--ok)">−6.7</td>
+          <td><div class="ci"><div class="ci-track" style="--ci-lo:25%;--ci-hi:66%"></div><span class="ci-text">24.8–31.9</span></div></td></tr>
+      <tr><td class="mono">L1A</td><td class="num">17.2%</td><td class="num">16.4%</td>
+          <td class="num" style="color:var(--ink-4)">−0.8</td>
+          <td><div class="ci"><div class="ci-track" style="--ci-lo:13%;--ci-hi:78%"></div><span class="ci-text">13.5–19.7</span></div></td></tr>
+      <tr><td class="mono">L1F</td><td class="num">2.1%</td><td class="num">4.9%</td>
+          <td class="num" style="color:var(--ink-4)">+2.8</td>
+          <td><div class="ci"><div class="ci-track" style="--ci-lo:3%;--ci-hi:88%"></div><span class="ci-text">3.4–7.0</span></div></td></tr>
+    </tbody>
+  </table>
+  <div class="context-foot">
+    <span>corpus <code>2026-12-08T06:00Z</code></span>
+    <span><code>pathogen=prrsv-2 gene=ORF5 from=2025-01-01 to=2026-12-08 states=IA|MN qc=true dedup=true imprecise=exclude group_by=lineage,year</code></span>
+    <span>n = 1,284</span><span>· 412 excluded (date precision)</span><span>· 96 duplicates collapsed</span>
+  </div>
+</div>`;
+
+const treeCard = `
+<div class="card">
+  <div class="card-head"><h2 class="card-title">L1C.5 · Iowa · 2026</h2><a class="link" href="#">Download Newick →</a></div>
+  <svg viewBox="0 0 440 230" class="tree-svg" role="img" aria-label="Maximum likelihood phylogeny">
+    <g fill="none" stroke="var(--border-strong)" stroke-width="1.3">
+      <path d="M12 116 H54"/><path d="M54 44 V190"/>
+      <path d="M54 44 H100"/><path d="M100 24 V74"/>
+      <path d="M100 24 H188"/><path d="M100 74 H164"/>
+      <path d="M54 190 H100"/><path d="M100 150 V214"/>
+      <path d="M100 150 H176"/><path d="M100 214 H152"/>
+      <path d="M188 24 H268"/><path d="M164 74 H246"/>
+      <path d="M152 214 H228"/>
+    </g>
+    <g stroke="var(--sev-high)" stroke-width="1.8" fill="none"><path d="M176 150 H356"/></g>
+    <g font-size="9.5" font-family="var(--mono)" fill="var(--ink-3)">
+      <text x="274" y="27">L1C.5 clade A · n=96</text>
+      <text x="252" y="77">L1C.5 clade B · n=71</text>
+      <text x="234" y="217">L1A outgroup · n=12</text>
+    </g>
+    <text x="362" y="153" font-size="9" font-family="var(--mono)" fill="var(--sev-high)">PV883102.1 ⚑</text>
+    <g font-size="8.5" font-family="var(--mono)" fill="var(--ink-4)">
+      <text x="106" y="20">98</text><text x="106" y="146">100</text><text x="58" y="40">94</text>
+    </g>
+  </svg>
+  <div class="context-foot">
+    <span>MAFFT 7.520 <code>--add --keeplength</code></span>
+    <span>IQ-TREE 2.3.6 <code>-m GTR+F+I+G4 -B 1000</code></span>
+    <span>log L −8,214.7</span><span>· node labels are UFBoot</span>
+  </div>
+</div>`;
+
+const classifyCard = `
+<div class="card">
+  <div class="card-head"><h2 class="card-title">Classification · 6 sequences</h2></div>
+  <table class="data">
+    <thead><tr><th>Sequence</th><th>Lineage</th><th class="num">Support</th><th>RFLP</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">IA-2026-0412</td><td class="mono">L1C.5</td><td class="num">0.98</td><td class="mono">1-4-4</td><td style="color:var(--ink-4)">—</td></tr>
+      <tr><td class="mono">IA-2026-0418</td><td class="mono">L1C.5</td><td class="num">0.97</td><td class="mono">1-4-4</td><td style="color:var(--ink-4)">—</td></tr>
+      <tr><td class="mono">IA-2026-0431</td><td class="mono">L1H</td><td class="num">0.95</td><td class="mono">1-8-4</td><td style="color:var(--ink-4)">—</td></tr>
+      <tr><td class="mono">IA-2026-0447</td><td class="mono">L1A</td><td class="num">0.91</td><td class="mono">1-7-4</td><td style="color:var(--ink-4)">—</td></tr>
+      <tr><td class="mono">IA-2026-0455</td><td style="color:var(--sev-high)">unclassified</td><td class="num">—</td><td>—</td>
+          <td style="color:var(--sev-high)">61% coverage, 4.2% ambiguous</td></tr>
+      <tr><td class="mono">IA-2026-0461</td><td class="mono">L1C.5</td><td class="num">0.72</td><td class="mono">1-4-4</td>
+          <td style="color:var(--sev-med)">flagged: 99.4th pct distance</td></tr>
+    </tbody>
+  </table>
+  <div class="context-foot">
+    <span>scheme <code>prrsv2-orf5-yimim2023</code></span>
+    <span>dataset <code>2026-11-02</code></span>
+    <span>Nextclade 3.8.2</span>
+  </div>
+</div>`;
+
+const DEMOS = {
+  trend: {
+    question: 'Which PRRSV-2 sublineages gained ground in Iowa and Minnesota this year compared with last?',
+    thinking: `This is a trend question over two states and two years, so it belongs in the corpus rather than a live fetch.\n\nFirst I should check coverage — if either state is thin for 2026 the comparison is not worth making, and I would rather say so than return a number. Then one aggregate grouped by lineage and year gives both periods at once; running it twice would risk the two halves using different filters.\n\nDate precision matters here. Many GenBank records are year-only, which cannot be placed in a specific window, so I will exclude them and report how many that was.`,
+    steps: [
+      { tool: 'corpus_coverage',  summary: 'IA + MN · 2025–2026', ms: 400 },
+      { tool: 'corpus_aggregate', summary: 'group_by lineage, year', ms: 900 }
+    ],
+    answer: `<b>L1C.5 is the one change the data supports.</b> It went from 21.4% to 33.8% of analysis-grade sequences across Iowa and Minnesota, and the two confidence intervals do not overlap.\n\nL1H fell over the same period, which is consistent with L1C.5 displacing it — but those intervals touch, so treat that as suggestive rather than established. L1F's rise sits inside sampling noise at this sample size.\n\nOne caveat worth carrying: submission volume fell 18% between the two years. A share can rise because a sublineage grew or because everything else was sequenced less, and this comparison cannot separate the two.`,
+    card: aggregateCard
+  },
+
+  tree: {
+    question: 'Build me a maximum likelihood tree of L1C.5 from Iowa in 2026, with bootstrap support.',
+    thinking: `A tree, not a count — so this needs the actual sequences, not an aggregate.\n\nPlan: pull the L1C.5 Iowa 2026 cohort, align with MAFFT against the frozen L1 reference alignment so coordinates stay comparable with previous runs, then infer.\n\nThey asked for bootstrap support, which rules out FastTree — its local supports are SH-like and not comparable to UFBoot. So IQ-TREE with -B 1000. At this cohort size that is minutes, not seconds, so I should say so up front rather than leaving them watching a spinner.\n\nI will also add a small L1A outgroup so the tree is rooted sensibly.`,
+    steps: [
+      { tool: 'corpus_search', summary: 'L1C.5 · IA · 2026 → 167 seqs + 12 outgroup', ms: 500 },
+      { tool: 'align',         summary: 'MAFFT --add --keeplength · 603 cols', ms: 1400 },
+      { tool: 'build_tree',    summary: 'IQ-TREE 2 · GTR+F+I+G4 · 1000 UFBoot', ms: 3400, progress: true }
+    ],
+    answer: `Done — 179 sequences, 603 alignment columns, 4 min 51 s.\n\nIowa's 2026 L1C.5 splits into two well-supported clades (UFBoot 98 and 100) rather than one. That split is not visible in the lineage counts, which is the kind of structure a tree is for.\n\n<b>One tip is flagged:</b> PV883102.1 sits on a long branch at 99.4th-percentile distance for L1C.5. It is already in the review queue. Before reading anything into it — it has clean QC, but I have not run a recombination screen on it, and recombination is the most common benign explanation for a branch like that. Want me to run one?`,
+    card: treeCard
+  },
+
+  fasta: {
+    question: 'Classify these and tell me if any look unusual.',
+    files: [{ name: 'iowa_orf5_dec2026.fasta', kind: 'fasta', detail: '6 sequences' }],
+    thinking: `Six ORF5 sequences from an uploaded file. PRRSV-2 ORF5 means the Yim-Im 2023 scheme via the Nextclade dataset.\n\nQC first. A short or ambiguity-heavy sequence will produce a confident-looking lineage call that is really a guess, and it is also the most common reason a sequence looks "unusual". Anything failing QC comes back unclassified with a reason rather than a label.\n\nThey asked about unusual sequences, so I will run the divergence screen on whatever passes — but I should be careful how I report it. A screening hit is not a finding.`,
+    steps: [
+      { tool: 'classify',          summary: '6 seqs · prrsv2-orf5-yimim2023', ms: 1100 },
+      { tool: 'screen_divergence', summary: '5 analysis-grade · percentile scoring', ms: 800 }
+    ],
+    answer: `Five of six classified; three are L1C.5, one L1H, one L1A.\n\n<b>IA-2026-0455 came back unclassified</b> — 61% coverage and 4.2% ambiguous bases. At that coverage a lineage call would not mean anything, so it does not get one. Worth resequencing.\n\n<b>IA-2026-0461 is the one to look at.</b> It classifies as L1C.5 but sits at the 99.4th percentile of nearest-reference distance for that sublineage. That is a screening hit, not a discovery: at this stage recombination and sequencing artefact are both more likely explanations than anything new. I can run a recombination screen and place it on a tree with its nearest references if you want to narrow it down.`,
+    card: classifyCard
+  }
+};
+
+// ───────────────────────── wiring ─────────────────────────
+
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-demo]');
+  if (!s || busy) return;
+  const d = DEMOS[s.dataset.demo];
+  addQuestion(d.question, d.files);
+  runTurn(d);
+});
+
+input.addEventListener('input', () => {
+  send.disabled = busy || !input.value.trim();
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 180) + 'px';
+});
+
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+});
+send.addEventListener('click', submit);
+
+function submit() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  input.value = ''; input.style.height = 'auto'; send.disabled = true;
+  // Preview only: any typed question replays the trend script.
+  addQuestion(text, pending);
+  pending = [];
+  attachments.hidden = true; attachments.innerHTML = '';
+  runTurn(DEMOS.trend);
+}
+
+// ───────────────────────── attachments: any file type ─────────────────────────
+// Detection is by content first, extension second. "Here is a file" is a much
+// worse prompt than "here is a 46-sequence ORF5 FASTA", so the UI works out
+// what it received before the model ever sees it.
+
+const ICON = { fasta:'🧬', alignment:'▤', tree:'⑂', genbank:'🧬', table:'▦',
+               vcf:'◈', json:'{}', document:'📄', image:'▣', archive:'🗜', unknown:'📎' };
+
+const BY_EXT = {
+  fasta:'fasta', fa:'fasta', fna:'fasta', faa:'fasta', fas:'fasta',
+  aln:'alignment', phy:'alignment', sto:'alignment',
+  nwk:'tree', newick:'tree', tre:'tree', tree:'tree', nexus:'tree', nex:'tree',
+  gb:'genbank', gbk:'genbank', gbff:'genbank',
+  csv:'table', tsv:'table', xlsx:'table', xls:'table',
+  vcf:'vcf', json:'json',
+  pdf:'document', docx:'document', txt:'document', md:'document',
+  png:'image', jpg:'image', jpeg:'image', svg:'image',
+  zip:'archive', gz:'archive', tar:'archive'
+};
+
+function sniff(head) {
+  const t = head.trimStart();
+  if (t.startsWith('LOCUS ')) return 'genbank';
+  if (t.startsWith('##fileformat=VCF')) return 'vcf';
+  if (t.startsWith('#NEXUS')) return 'tree';
+  if (t.startsWith('>')) return 'fasta';
+  if (t.startsWith('CLUSTAL') || t.startsWith('# STOCKHOLM')) return 'alignment';
+  if (/^\(.*[,:].*\)\s*;/s.test(t.slice(0, 4000))) return 'tree';
+  if (t.startsWith('{') || t.startsWith('[')) return 'json';
+  return null;
+}
+
+function detect(name, head, bytes) {
+  const ext = name.toLowerCase().split('.').pop();
+  const kind = sniff(head) || BY_EXT[ext] || 'unknown';
+  const count = re => (head.match(re) || []).length;
+  const kb = n => (n / 1024).toFixed(0) + ' KB';
+
+  if (kind === 'fasta') {
+    const n = count(/^>/gm);
+    // A gapped FASTA is an alignment; re-aligning aligned data is slow and wrong.
+    if (/^[^>\n]*-{3,}/m.test(head))
+      return { kind: 'alignment', detail: n + ' aligned sequences' };
+    return { kind, detail: n + (n === 1 ? ' sequence' : ' sequences'),
+             warning: n > 5000 ? n + ' sequences — alignment and tree building will be slow. Consider subsampling.' : null };
+  }
+  if (kind === 'alignment') return { kind, detail: (count(/^>/gm) || '?') + ' aligned sequences' };
+  if (kind === 'tree')      return { kind, detail: count(/[(,]/g) + ' nodes' };
+  if (kind === 'genbank')   return { kind, detail: count(/^LOCUS /gm) + ' records' };
+  if (kind === 'table') {
+    if (ext === 'xlsx' || ext === 'xls') return { kind, detail: 'spreadsheet' };
+    const lines = head.split('\n').filter(l => l.trim());
+    const tsv = (head.match(/\t/g) || []).length > (head.match(/,/g) || []).length;
+    return { kind, detail: (tsv ? 'TSV' : 'CSV') + ', ' +
+             (lines[0] || '').split(tsv ? '\t' : ',').length + ' cols, ~' + (lines.length - 1) + ' rows' };
+  }
+  if (kind === 'vcf')   return { kind, detail: count(/^(?!#)/gm) + ' variants' };
+  if (kind === 'image') return { kind, detail: kb(bytes), warning: 'Images are attached as context only; no tool reads them.' };
+  if (kind === 'archive') return { kind, detail: (bytes / 1048576).toFixed(1) + ' MB',
+                                   warning: 'Archives are unpacked inside the sandbox, not inspected here.' };
+  if (kind === 'unknown') return { kind, detail: kb(bytes),
+                                   warning: 'Type not recognised — passed to the sandbox as a raw file.' };
+  return { kind, detail: kb(bytes) };
+}
+
+let pending = [];
+const drop = document.getElementById('drop');
+document.getElementById('attach').addEventListener('click', () => {
+  const i = document.createElement('input');
+  i.type = 'file'; i.multiple = true;      // no accept filter: anything goes
+  i.onchange = () => addFiles([...i.files]);
+  i.click();
+});
+['dragenter','dragover'].forEach(ev =>
+  drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev =>
+  drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+
+function addFiles(files) {
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      pending.push({ name: f.name, ...detect(f.name, String(r.result), f.size) });
+      renderAttachments();
+    };
+    r.onerror = () => {
+      pending.push({ name: f.name, kind: 'unknown', detail: (f.size/1024).toFixed(0) + ' KB' });
+      renderAttachments();
+    };
+    r.readAsText(f.slice(0, 65536));
+  });
+}
+
+function renderAttachments() {
+  attachments.innerHTML = '';
+  pending.forEach((f, i) => {
+    const chip = el('span', 'attachment' + (f.warning ? ' warn' : ''),
+      `<span>${ICON[f.kind] || '📎'}</span><span class="att-name">${f.name}</span>` +
+      `<span class="meta">${f.detail}</span>`);
+    const x = el('button', null, '×');
+    x.onclick = () => { pending.splice(i, 1); renderAttachments(); };
+    chip.append(x);
+    attachments.append(chip);
+  });
+  pending.filter(f => f.warning).forEach(f =>
+    attachments.append(el('div', 'att-warning', '△ ' + f.warning)));
+  attachments.hidden = pending.length === 0;
+  send.disabled = busy || (!input.value.trim() && pending.length === 0);
+}
+
+// ───────────────────────── model picker ─────────────────────────
+// `tools` is the first thing listed because it is the binding constraint: a
+// model that cannot emit a tool call cannot drive this app at all, however
+// well it writes.
+
+const MODELS = [
+  { id:'qwen3:4b', label:'Qwen3 4B', size:'2.5 GB', tools:'native', suggested:true,
+    note:'Smallest model with native tool calling. Good first choice on WSL.' },
+  { id:'qwen3:8b', label:'Qwen3 8B', size:'5.2 GB', tools:'native',
+    note:'Noticeably more reliable on multi-step tool chains. The usual default.' },
+  { id:'llama3.1:8b', label:'Llama 3.1 8B', size:'4.9 GB', tools:'native', pulled:false,
+    note:'Well documented; weaker than Qwen3 at parallel calls.' },
+  { id:'llama3-groq-tool-use:8b', label:'Llama 3 Groq Tool Use 8B', size:'4.7 GB', tools:'native', pulled:false,
+    note:'Function-calling specialist. A router, not a conversationalist.' },
+  { id:'gemma3:4b', label:'Gemma 3 4B', size:'3.3 GB', tools:'none',
+    note:'No tool calling on Ollama at any size — its chat template has no tool section. Cannot drive this app.' },
+  { id:'claude-sonnet', label:'Claude Sonnet', api:true, tools:'native',
+    note:'Requires an API key. Fastest and most reliable; data leaves the machine.' }
+];
+let model = MODELS[0];
+
+const menu = document.getElementById('model-menu');
+const modelBtn = document.getElementById('model-btn');
+
+function renderMenu() {
+  menu.innerHTML = '';
+  const section = (title, list) => {
+    menu.append(el('div', 'model-group', title));
+    list.forEach(m => {
+      const b = el('button', 'model-opt' + (m.tools === 'none' ? ' disabled' : ''));
+      b.setAttribute('aria-selected', String(m.id === model.id));
+      const tags = [];
+      if (m.suggested) tags.push('<span class="pill accent">suggested</span>');
+      if (m.tools === 'none') tags.push('<span class="pill high">no tool calling</span>');
+      else if (m.pulled === false) tags.push('<span class="pill low">not pulled</span>');
+      b.innerHTML =
+        `<div class="model-opt-top"><span class="model-opt-name">${m.label}</span>${tags.join('')}` +
+        `${m.size ? `<span class="model-opt-size">${m.size}</span>` : ''}</div>` +
+        `<div class="model-opt-note">${m.note}</div>` +
+        (m.tools !== 'none' && m.pulled === false ? `<code class="model-pull">ollama pull ${m.id}</code>` : '');
+      b.onclick = e => {
+        e.stopPropagation();
+        if (m.tools === 'none') return;
+        model = m;
+        document.getElementById('model-label').textContent = m.label;
+        document.querySelector('.model-dot').classList.toggle('api', !!m.api);
+        menu.hidden = true;
+        renderMenu();
+      };
+      menu.append(b);
+    });
+  };
+  section('Local · Ollama', MODELS.filter(m => !m.api));
+  section('Hosted API', MODELS.filter(m => m.api));
+}
+renderMenu();
+
+modelBtn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+document.addEventListener('click', e => {
+  if (!menu.hidden && !e.target.closest('#picker')) menu.hidden = true;
+});
+
+document.getElementById('theme').addEventListener('click', () => {
+  const r = document.documentElement;
+  r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

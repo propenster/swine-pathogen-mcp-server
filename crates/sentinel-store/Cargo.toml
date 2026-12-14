@@ -1,0 +1,23 @@
+[package]
+name = "sentinel-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+# DuckDB bundles a large C++ amalgamation and is slow to compile. The query
+# compiler and its tests do not need it, so the binding is opt-in and CI can run
+# the interesting tests in seconds.
+default = []
+duckdb-backend = ["dep:duckdb"]
+
+[dependencies]
+sentinel-core = { path = "../sentinel-core" }
+anyhow.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+schemars = { version = "1", features = ["chrono04"] }
+tracing.workspace = true
+duckdb = { version = "1", features = ["bundled"], optional = true }

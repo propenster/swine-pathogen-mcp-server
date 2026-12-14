@@ -1,0 +1,73 @@
+# Rust services plus the phylogenetics binaries.
+#
+# The v0.1 image installed the whole Node 20 toolchain in order to
+# `npm install -g nextclade`. Nextclade's CLI is a standalone static Rust
+# binary; fetching it directly removes a few hundred MB and an entire package
+# ecosystem from a container that otherwise runs no JavaScript.
+
+# ---------- build ----------
+FROM rust:1.85-slim AS build
+WORKDIR /src
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      pkg-config libssl-dev build-essential cmake \
+    && rm -rf /var/lib/apt/lists/*
+
+# Dependency layer first: source edits then rebuild in seconds rather than
+# re-fetching and recompiling the whole tree, which matters on a small builder.
+COPY Cargo.toml Cargo.lock ./
+COPY crates/sentinel-core/Cargo.toml   crates/sentinel-core/
+COPY crates/sentinel-tools/Cargo.toml  crates/sentinel-tools/
+COPY crates/sentinel-store/Cargo.toml  crates/sentinel-store/
+COPY crates/sentinel-mcp/Cargo.toml    crates/sentinel-mcp/
+COPY crates/sentinel-api/Cargo.toml    crates/sentinel-api/
+RUN for c in core tools store mcp api; do \
+      mkdir -p crates/sentinel-$c/src && echo "" > crates/sentinel-$c/src/lib.rs; \
+    done && \
+    mkdir -p crates/sentinel-mcp/src crates/sentinel-api/src && \
+    echo "fn main(){}" > crates/sentinel-mcp/src/main.rs && \
+    echo "fn main(){}" > crates/sentinel-api/src/main.rs && \
+    cargo build --release --workspace --features sentinel-store/duckdb-backend && \
+    rm -rf crates/*/src
+
+COPY crates crates
+# Touch so cargo rebuilds the workspace crates but not their dependencies.
+RUN find crates -name '*.rs' -exec touch {} + && \
+    cargo build --release --workspace --features sentinel-store/duckdb-backend
+
+# ---------- runtime ----------
+FROM debian:bookworm-slim
+
+ARG NEXTCLADE_VERSION=3.8.2
+ARG IQTREE_VERSION=2.3.6
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl mafft fasttree python3-pip \
+    && pip3 install --no-cache-dir --break-system-packages phylo-treetime \
+    && curl -fsSL -o /usr/local/bin/nextclade \
+         "https://github.com/nextstrain/nextclade/releases/download/${NEXTCLADE_VERSION}/nextclade-x86_64-unknown-linux-gnu" \
+    && chmod +x /usr/local/bin/nextclade \
+    && curl -fsSL -o /tmp/iqtree.tar.gz \
+         "https://github.com/iqtree/iqtree2/releases/download/v${IQTREE_VERSION}/iqtree-${IQTREE_VERSION}-Linux-intel.tar.gz" \
+    && tar -xzf /tmp/iqtree.tar.gz -C /tmp \
+    && mv /tmp/iqtree-*/bin/iqtree2 /usr/local/bin/iqtree2 \
+    && rm -rf /tmp/iqtree* /var/lib/apt/lists/* \
+    && apt-get purge -y curl && apt-get autoremove -y
+
+# Debian ships FastTree as `fasttree`; the wrappers probe both spellings, but
+# the symlink saves a failed exec on every call.
+RUN ln -sf /usr/bin/fasttree /usr/local/bin/FastTree
+
+COPY --from=build /src/target/release/sentinel-mcp /usr/local/bin/
+COPY --from=build /src/target/release/sentinel-api /usr/local/bin/
+COPY --from=build /src/target/release/sentinel     /usr/local/bin/
+
+# Unprivileged. The job runner spawns subprocesses on untrusted-ish input
+# (public FASTA); it should not be doing that as root.
+RUN useradd --system --uid 10001 --home /data sentinel \
+    && mkdir -p /data /cache /refs && chown -R sentinel /data /cache /refs
+USER sentinel
+WORKDIR /data
+
+ENTRYPOINT []
+CMD ["sentinel-api"]

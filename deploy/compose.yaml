@@ -1,0 +1,115 @@
+# Single-host deployment.
+#
+# Differences from the v0.1 compose file, all of which matter:
+#
+#  - No `ports:`. The original published 3000 and 8000 on 0.0.0.0, which made
+#    the app reachable on the public IP directly and bypassed the tunnel it was
+#    supposedly protected by. Nothing here binds a host port; cloudflared
+#    reaches services over the internal network.
+#  - Memory limits on every service. One runaway alignment otherwise takes the
+#    host down, and on a small VPS the OOM killer picks whichever process is
+#    largest — usually the one serving traffic.
+#  - Ollama is opt-in behind a profile. It costs ~6 GB, which is two instance
+#    tiers; at demo volume a hosted API is cheaper than that difference. Enable
+#    it with `--profile local-llm` for an air-gapped lab deployment.
+#  - Read-only root filesystems with explicit writable mounts.
+
+name: swine-sentinel
+
+services:
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    environment:
+      SENTINEL_API: http://api:8080
+      SENTINEL_AUTH_MODE: cloudflare-access
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:?set CF_ACCESS_AUD; the app refuses to run unauthenticated}
+      CF_ACCESS_TEAM: ${CF_ACCESS_TEAM:?set CF_ACCESS_TEAM}
+      NODE_ENV: production
+    expose: ["3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 512m
+    read_only: true
+    tmpfs: ["/tmp"]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.rust
+    command: ["sentinel-api"]
+    environment:
+      SENTINEL_DB: /data/corpus.duckdb
+      SENTINEL_CACHE: /cache
+      SENTINEL_REFS: /refs
+      # One heavy job at a time. On 2-4 vCPU this is faster end to end than
+      # three competing runs, and keeps the API responsive while they run.
+      SENTINEL_INGEST_SCHEDULE: ${SENTINEL_INGEST_SCHEDULE:-0 5 * * *}
+      SENTINEL_MAX_HEAVY_JOBS: "1"
+      SENTINEL_JOB_MEMORY_MB: "2048"
+      SENTINEL_JOB_TIMEOUT_S: "1800"
+      # run_python refuses to execute without this set. It names the sandbox
+      # profile; arbitrary code execution is not something to leave on a default.
+      SENTINEL_PYTHON_SANDBOX: ${SENTINEL_PYTHON_SANDBOX:-bubblewrap-nonet}
+      # Pluggable. Swap to http://ollama:11434 with the local-llm profile.
+      SENTINEL_LLM_BASE: ${SENTINEL_LLM_BASE:-https://api.anthropic.com}
+      SENTINEL_LLM_KEY: ${SENTINEL_LLM_KEY:-}
+      NCBI_API_KEY: ${NCBI_API_KEY:-}
+      RUST_LOG: ${RUST_LOG:-sentinel=info}
+    expose: ["8080"]
+    volumes:
+      - corpus:/data
+      - cache:/cache
+      - refs:/refs:ro
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/sentinel-api", "--health"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  # NOTE: there is deliberately no separate `ingest` container.
+  #
+  # DuckDB allows exactly one read-write process against a database file. An
+  # ingest container and an api container both mounting /data is a lock error
+  # under load, and the failure is intermittent, which is worse. Ingest
+  # therefore runs as a scheduled task inside the api process, which is the
+  # single writer.
+  #
+  # If ingest ever grows heavy enough to want its own box, split the file
+  # rather than sharing it: a read-mostly corpus.duckdb rebuilt offline and
+  # swapped in atomically, plus a state.duckdb owned by the api for review
+  # state and jobs. Do not share one file between two writers.
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN}
+    depends_on: [web]
+    mem_limit: 128m
+    restart: unless-stopped
+
+  ollama:
+    profiles: ["local-llm"]
+    image: ollama/ollama:latest
+    expose: ["11434"]
+    volumes:
+      - ollama:/root/.ollama
+    mem_limit: 7g
+    restart: unless-stopped
+    # After first start:
+    #   docker compose exec ollama ollama pull llama3.1:8b-instruct-q4_K_M
+    # For GPU, add:
+    #   deploy: { resources: { reservations: { devices: [{ capabilities: [gpu] }] } } }
+
+volumes:
+  corpus:
+  cache:
+  refs:
+  ollama:
