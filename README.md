@@ -1,5 +1,8 @@
 # SPMS — Swine Pathogen MCP Server
 
+[![CI](https://github.com/propenster/swine-pathogen-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/propenster/swine-pathogen-mcp-server/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 **An MCP server between you and 24+ years of PRRSV and Swine Influenza A Virus sequence data.**
 
 SPMS lets you ask questions in plain English over a locally ingested GenBank corpus (~90,000 sequences across **PRRSV-1/2 ORF5** and **swIAV HA/NA**) and have an LLM automatically run validated database queries, compute 95% Wilson confidence intervals, align sequences with **MAFFT**, infer phylogenies with **FastTree / IQ-TREE 2**, and classify clades with **Nextclade**.
