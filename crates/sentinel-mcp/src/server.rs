@@ -898,8 +898,8 @@ mod tests {
             .build_tree(Parameters(TreeToolRequest {
                 alignment_ref: "a".into(),
                 method: sentinel_tools::tree::TreeMethod::IqTree,
-                n_sequences: 3000,
-                n_sites: Some(603),
+                n_sequences: 100,
+                n_sites: Some(50_000),
                 model: None,
                 ufboot: Some(1000),
                 outgroup: None,
@@ -908,6 +908,22 @@ mod tests {
             .unwrap();
         assert!(r.0.estimated_seconds > 300);
         assert!(r.0.note.contains("Confirm with the user"));
+    }
+
+    #[tokio::test]
+    async fn oversized_tree_requests_are_capped_at_100() {
+        let e = server()
+            .build_tree(Parameters(TreeToolRequest {
+                alignment_ref: "a".into(),
+                method: sentinel_tools::tree::TreeMethod::IqTree,
+                n_sequences: 3000,
+                n_sites: Some(603),
+                model: None,
+                ufboot: Some(1000),
+                outgroup: None,
+            }))
+            .await;
+        assert!(e.is_err());
     }
 
     #[tokio::test]
