@@ -81,6 +81,7 @@ struct App {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    load_dotenv();
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
@@ -101,7 +102,7 @@ async fn main() -> anyhow::Result<()> {
         .filter(|k| !k.trim().is_empty());
     let default_model = std::env::var("SENTINEL_MODEL").unwrap_or_else(|_| {
         if gemini_key.is_some() {
-            "gemini-2.5-flash".into()
+            "gemini-3.5-flash-lite".into()
         } else {
             "qwen2.5:3b".into()
         }
@@ -169,14 +170,18 @@ async fn main() -> anyhow::Result<()> {
 
     // Reported at boot rather than discovered on the first question: a model
     // that cannot call tools fails in a way that looks like a bad answer.
-    match Ollama::new(&ollama_base, &default_model).installed().await {
-        Ok(tags) => {
-            tracing::info!(count = tags.len(), "ollama reachable");
-            if !tags.iter().any(|t| t.starts_with(default_model.split(':').next().unwrap())) {
-                tracing::warn!("{default_model} is not pulled. Run: ollama pull {default_model}");
+    if default_model.starts_with("gemini-") {
+        tracing::info!(model = %default_model, "using Gemini API");
+    } else {
+        match Ollama::new(&ollama_base, &default_model).installed().await {
+            Ok(tags) => {
+                tracing::info!(count = tags.len(), "ollama reachable");
+                if !tags.iter().any(|t| t.starts_with(default_model.split(':').next().unwrap())) {
+                    tracing::warn!("{default_model} is not pulled. Run: ollama pull {default_model}");
+                }
             }
+            Err(e) => tracing::warn!("ollama not reachable at {ollama_base}: {e}"),
         }
-        Err(e) => tracing::warn!("ollama not reachable at {ollama_base}: {e}"),
     }
 
     // Lets you see exactly what the model is handed. If a model will not call
@@ -221,8 +226,8 @@ async fn models(State(app): State<App>) -> impl IntoResponse {
         .await
         .unwrap_or_default();
     if app.gemini_key.is_some() {
-        installed.insert(0, "gemini-2.5-flash".into());
-        installed.insert(0, "gemini-2.5-flash-lite".into());
+        installed.insert(0, "gemini-3.5-flash".into());
+        installed.insert(0, "gemini-3.5-flash-lite".into());
     }
     Json(json!({
         "installed": installed,
@@ -504,12 +509,12 @@ async fn run_turn(
          records — never that the pathogen is absent. If a caveat is present, \
          mention it. Do not mention tools or JSON."
     };
-    // Trim large record/row lists before passing to the narrator on CPU —
+    // Trim very large record/row lists before passing to the narrator —
     // the full payload was already sent to the UI via the `result` event.
     let mut narrate_payload = payload.clone();
     if let Some(recs) = narrate_payload.get_mut("records").and_then(|v| v.as_array_mut()) {
-        if recs.len() > 10 {
-            recs.truncate(10);
+        if recs.len() > 25 {
+            recs.truncate(25);
         }
     }
     if let Some(rows) = narrate_payload.get_mut("rows").and_then(|v| v.as_array_mut()) {
@@ -738,6 +743,30 @@ fn resolve(v: &Value, defs: &serde_json::Map<String, Value>, depth: usize) -> Va
 
 /// Field descriptions in this codebase are written for humans reading the
 /// source. The model needs the first sentence, not the rationale.
+/// Loads KEY=VALUE pairs from `./.env` if present, without overwriting
+/// variables already set in the process environment.
+fn load_dotenv() {
+    let Ok(text) = std::fs::read_to_string(".env") else { return };
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let line = line.strip_prefix("export ").unwrap_or(line);
+        let Some((k, v)) = line.split_once('=') else { continue };
+        let k = k.trim();
+        if k.is_empty() || std::env::var_os(k).is_some() {
+            continue;
+        }
+        let v = v.trim();
+        let v = v
+            .strip_prefix('"').and_then(|s| s.strip_suffix('"'))
+            .or_else(|| v.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')))
+            .unwrap_or(v);
+        std::env::set_var(k, v);
+    }
+}
+
 fn first_sentence(s: &str) -> String {
     let flat = s.replace('\n', " ");
     let cut = flat
