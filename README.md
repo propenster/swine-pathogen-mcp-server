@@ -15,19 +15,19 @@ The interface is one clean screen: a corpus strip and collapsible sidebar showin
 Walkthroughs of SPMS querying the local GenBank corpus, computing counts with 95% Wilson confidence intervals, running live MAFFT alignments, and inferring FastTree phylogenies:
 
 ### 1. Core Surveillance Queries, MAFFT Alignment & Phylogeny
-<video src="docs/demos/spms-demo-1.mp4" controls width="100%"></video>
+![Core Surveillance Queries, MAFFT Alignment & Phylogeny](docs/demos/spms-demo-1.gif)
 
-[Download / view `spms-demo-1.mp4`](docs/demos/spms-demo-1.mp4)
+[Full-resolution video: `spms-demo-1.mp4`](docs/demos/spms-demo-1.mp4)
 
 ### 2. Corpus Coverage, Filtering & Aggregation
-<video src="docs/demos/spms-demo-2.mp4" controls width="100%"></video>
+![Corpus Coverage, Filtering & Aggregation](docs/demos/spms-demo-2.gif)
 
-[Download / view `spms-demo-2.mp4`](docs/demos/spms-demo-2.mp4)
+[Full-resolution video: `spms-demo-2.mp4`](docs/demos/spms-demo-2.mp4)
 
 ### 3. Multi-Pathogen Queries & End-to-End Tool Execution
-<video src="docs/demos/spms-demo-3.mp4" controls width="100%"></video>
+![Multi-Pathogen Queries & End-to-End Tool Execution](docs/demos/spms-demo-3.gif)
 
-[Download / view `spms-demo-3.mp4`](docs/demos/spms-demo-3.mp4)
+[Full-resolution video: `spms-demo-3.mp4`](docs/demos/spms-demo-3.mp4)
 
 ---
 
