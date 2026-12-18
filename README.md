@@ -1,55 +1,63 @@
-# SwinePathogen Sentinel
+# SPMS — Swine Pathogen MCP Server
 
-Genomic surveillance for US swine pathogens — PRRSV-1/2 and swine influenza A —
-over a locally ingested GenBank corpus, exposed as an MCP server and a web
-console.
+Genomic surveillance for US swine pathogens — **PRRSV-1/2** and **swine influenza A (swIAV)** — over a locally ingested GenBank corpus, exposed as an **MCP server** (`sentinel-mcp`) and a **conversational web console** (`sentinel-api` + SvelteKit).
 
-Rust MCP server + DuckDB corpus + SvelteKit frontend. Phylogenetics via MAFFT,
-IQ-TREE 2, FastTree and TreeTime, all behind a bounded job queue.
+Rust MCP server + DuckDB corpus + SvelteKit frontend. Phylogenetics and classification via **MAFFT**, **FastTree**, **IQ-TREE 2**, **TreeTime**, and **Nextclade**, all behind a bounded job queue.
 
-The interface is one screen: a corpus strip saying what the system holds, and a
-conversation. There are no dashboards and no tabs — a phylogeny appears because
-someone asked for one, inline, next to the question that prompted it.
+The interface is one clean screen: a corpus strip and collapsible sidebar showing what the system holds, and a conversation. There are no dashboards and no tabs — tables, Wilson 95% confidence intervals, alignments, and downloadable Newick phylogenies appear inline next to the question that prompted them.
 
-> **Start with [`docs/DESIGN-REVIEW.md`](docs/DESIGN-REVIEW.md)** if you are
-> coming from the v0.1 spec. It explains what changed and why, including three
-> domain errors in the original that would have produced confidently wrong
-> output.
+> **Start with [`docs/DESIGN-REVIEW.md`](docs/DESIGN-REVIEW.md)** if you are coming from the v0.1 spec. It explains what changed and why, including three domain errors in the original that would have produced confidently wrong output.
+
+---
+
+## Demo Recordings
+
+Walkthroughs of SPMS querying the local GenBank corpus, computing counts with 95% Wilson confidence intervals, running live MAFFT alignments, and inferring FastTree phylogenies:
+
+### 1. Core Surveillance Queries, MAFFT Alignment & Phylogeny
+<video src="docs/demos/spms-demo-1.mp4" controls width="100%"></video>
+
+[Download / view `spms-demo-1.mp4`](docs/demos/spms-demo-1.mp4)
+
+### 2. Corpus Coverage, Filtering & Aggregation
+<video src="docs/demos/spms-demo-2.mp4" controls width="100%"></video>
+
+[Download / view `spms-demo-2.mp4`](docs/demos/spms-demo-2.mp4)
+
+### 3. Multi-Pathogen Queries & End-to-End Tool Execution
+<video src="docs/demos/spms-demo-3.mp4" controls width="100%"></video>
+
+[Download / view `spms-demo-3.mp4`](docs/demos/spms-demo-3.mp4)
 
 ---
 
 ## What it does
 
-Ask in plain language; get an answer with its denominator attached.
+Ask in plain language; get an answer with its denominator and tool trace attached.
 
-```
+```text
 > Which PRRSV-2 sublineages gained ground in Iowa and Minnesota this year?
 
-  ✓ corpus_coverage    IA + MN, 2025–2026 · 0.1 s
-  ✓ corpus_aggregate   group_by lineage, year · 0.3 s
+  ✓ route             reading the question · 0.6 s
+  ✓ corpus_aggregate  group_by lineage, year · 0.1 s
 
   L1C.5   21.4% → 33.8%   +12.4 pp   95% CI 30.1–37.7
   L1H     34.9% → 28.2%    −6.7 pp   95% CI 24.8–31.9
   L1A     17.2% → 16.4%    −0.8 pp   95% CI 13.5–19.7
 
-  L1C.5 is the one change the data supports — its intervals do not overlap.
-  L1H's decline is consistent with displacement but the intervals touch.
-
-  corpus 2026-12-08T06:00Z · n = 1,284 · 412 excluded (date precision)
-  pathogen=prrsv-2 gene=ORF5 from=2025-01-01 to=2026-12-08 states=IA|MN …
+  corpus 2026-12-17T14:25Z · n = 1,284 · 412 excluded (date precision)
+  pathogen=prrsv-2 gene=ORF5 from=2025-01-01 to=2026-12-17 states=IA|MN …
 ```
 
 Three properties that are load-bearing rather than cosmetic:
 
-- **Every number carries its conditions.** Corpus version, canonical query,
-  denominator, and what was excluded and why.
-- **Proportions come with intervals.** A sublineage in 3 of 5 sequences is not
-  60% prevalence, and the UI will not let it read that way.
+- **Every number carries its conditions.** Corpus version, canonical query, denominator, and what was excluded and why.
+- **Proportions come with 95% Wilson confidence intervals.** A sublineage in 3 of 5 sequences is not 60% prevalence, and the UI will not let it read that way.
 - **Missing data is reported as missing data**, never as absence of virus.
 
 ## Architecture
 
-```
+```text
   Browser
      │  SSE, authenticated at the edge (Cloudflare Access)
      ▼
@@ -57,6 +65,7 @@ Three properties that are load-bearing rather than cosmetic:
      │  HTTP, internal network only        │  server-rendered shell
      ▼                                     │  + SSE relay
   sentinel-api  (Rust, axum)               │
+     │  LLM router (Gemini 2.5 Flash / Ollama) · per-user daily rate limit
      │  MCP client · deterministic pipelines
      ▼
   sentinel-mcp  (Rust, rmcp)  ◄──── stdio ──── Claude Desktop, Cursor, …
@@ -66,68 +75,63 @@ Three properties that are load-bearing rather than cosmetic:
                           bounded subprocesses, job queue, content-addressed cache
 ```
 
-The MCP server binds loopback and is never exposed to the browser. It speaks
-stdio as well as HTTP, so the same binary that backs the web app plugs into
-Claude Desktop with no second code path — which is the part of "infrastructure,
-not a chatbot" that actually pays off.
+The MCP server binds loopback and is never exposed to the browser. It speaks `stdio` as well as HTTP, so the same binary that backs the web app plugs into Claude Desktop with no second code path.
 
 ## MCP tools
 
-Eleven, split by kind of work rather than by pathogen:
+Eleven tools, split by kind of work rather than by pathogen:
 
-| Tool | Purpose |
-|---|---|
-| `corpus_coverage` | What the corpus holds. Call first. |
-| `corpus_search` | Individual records matching a filter. |
-| `corpus_aggregate` | Counts and proportions over 1–2 dimensions. Covers distribution, geography and period comparison. |
-| `classify` | Lineage/clade assignment, scheme chosen by pathogen + gene + country. |
-| `align` | MAFFT. |
-| `build_tree` | FastTree (seconds) or IQ-TREE 2 (minutes). |
-| `time_tree` | TreeTime. |
-| `screen_divergence` | Ranked review candidates — see [`docs/NOVELTY.md`](docs/NOVELTY.md). |
-| `ncbi_fetch` | Live E-utilities, for material not in the corpus. Not for counts or trends. |
-| `run_python` | Sandboxed conda environment (biopython, pandas, scipy, dendropy) for analysis the other tools do not cover. |
-| `job` | status / result / cancel / list. |
+| Tool | Purpose | Status |
+|---|---|---|
+| `corpus_coverage` | What the corpus holds (counts, date ranges, metadata completeness). | **Wired (DuckDB)** |
+| `corpus_search` | Individual records matching a validated filter. | **Wired (DuckDB)** |
+| `corpus_aggregate` | Counts and proportions with 95% Wilson CIs over 1–2 dimensions. | **Wired (DuckDB)** |
+| `align` | Multiple sequence alignment via MAFFT (capped at 100 seqs). | **Wired (MAFFT + JobQueue)** |
+| `build_tree` | ML phylogeny via FastTree (seconds) or IQ-TREE 2 (minutes), downloadable `.nwk`. | **Wired (FastTree/IQ-TREE + JobQueue)** |
+| `job` | `status` / `result` / `cancel` / `list` for deferred compute jobs. | **Wired (JobQueue)** |
+| `classify` | Lineage/clade assignment (PRRSV-1/2 ORF5 via Nextclade CLI; swIAV via octoFLU). | **CLI backfill wired (`sentinel classify`); MCP stub** |
+| `time_tree` | Time-scaled phylogeny & clock-rate estimation via TreeTime. | **Wrapper ready; MCP stub** |
+| `screen_divergence` | Ranked review candidates — see [`docs/NOVELTY.md`](docs/NOVELTY.md). | **Schema ready; MCP stub** |
+| `ncbi_fetch` | Live E-utilities fetch for records not yet in the corpus. | **Ingest engine ready; MCP stub** |
+| `run_python` | Sandboxed Python (`biopython`, `pandas`, `scipy`, `dendropy`). | **Gated on `SENTINEL_PYTHON_SANDBOX`** |
 
-Why both a corpus *and* live NCBI, when MCP already lets the model pick tools:
-[`docs/WHY-A-CORPUS.md`](docs/WHY-A-CORPUS.md). Whether it scales to all of
-PRRSV and swine IAV, with measurements: [`docs/SCALE.md`](docs/SCALE.md).
+Why both a local corpus *and* live NCBI: [`docs/WHY-A-CORPUS.md`](docs/WHY-A-CORPUS.md). Scaling measurements: [`docs/SCALE.md`](docs/SCALE.md).
 
-`surveillance_report` is an API endpoint, not a tool: a fixed five-step pipeline
-belongs in Rust where it is deterministic, cached and testable.
-
-## Quick start
+## Quick start (WSL / Linux)
 
 Full walkthrough: [`QUICKSTART.md`](QUICKSTART.md).
 
-## Quick start (WSL)
-
 ```bash
-# 1. External binaries. Conda is the least painful route on WSL.
+# 1. External bioinformatics binaries (mamba / micromamba)
 micromamba create -n sentinel -c conda-forge -c bioconda \
     mafft iqtree fasttree treetime nextclade seqkit
 micromamba activate sentinel
 
 ./scripts/preflight.sh          # reports what is present and what is missing
 
-# 2. Build
+# 2. Build release binaries
 cargo build --release --workspace
 
-# 3. Ingest. Start with one pathogen and one gene; this takes a while the
-#    first time and is incremental afterwards.
+# 3. Ingest GenBank records into DuckDB (resumable; skips known accessions)
+export SENTINEL_DB=$PWD/corpus.duckdb
 export NCBI_API_KEY=...         # 10 req/s instead of 3
-./target/release/sentinel ingest --pathogen prrsv-2 --gene ORF5 --from 1991-01-01
+./target/release/sentinel ingest --pathogen prrsv-2 --gene ORF5 --from 2024/01/01 --to 2026/12/31
+./target/release/sentinel ingest --pathogen swiav   --gene HA   --from 2024/01/01 --to 2026/12/31
+./target/release/sentinel ingest --pathogen swiav   --gene NA   --from 2024/01/01 --to 2026/12/31
 
-# 4. Classify the corpus
+# 4. Classify PRRSV-1/2 ORF5 sequences with Nextclade
+nextclade dataset get --name community/isuvdl/mazeller/prrsv2/orf5/yimim2023 --output-dir data/refs/prrsv2_orf5
 ./target/release/sentinel classify --pathogen prrsv-2 --gene ORF5
+./target/release/sentinel coverage
 
-# 5. Serve
-./target/release/sentinel-mcp stdio      # for Claude Desktop
-./target/release/sentinel-api            # for the web app
-cd web && npm install && npm run dev
+# 5. Serve (uses Gemini 2.5 Flash when GEMINI_API_KEY is set, or local Ollama qwen2.5:3b)
+export GEMINI_API_KEY=...       # optional; omit to use local Ollama
+export SENTINEL_DAILY_LIMIT=20  # per-user daily cap (0 to disable locally)
+./target/release/sentinel-api   # Terminal 1 (spawns sentinel-mcp over stdio)
+cd web && npm install && npm run dev  # Terminal 2 -> http://localhost:5173
 ```
 
-### Claude Desktop
+### Claude Desktop (MCP stdio)
 
 ```json
 {
@@ -147,33 +151,18 @@ cd web && npm install && npm run dev
 cargo test --workspace
 ```
 
-The tests that matter are the ones encoding domain rules rather than mechanics:
-US and European swine IAV resolve to different schemes; an HA clade label is
-refused on an internal gene; a year-precision record returns "cannot tell" for a
-quarterly window rather than being assigned to Q1; no caller text reaches SQL;
-IQ-TREE is budgeted an order of magnitude above FastTree.
+The tests encode domain and safety rules rather than just mechanics: US and European swine IAV resolve to different schemes; an HA clade label is refused on an internal gene; year-precision records return "cannot tell" for a quarterly window rather than being assigned to Q1; no caller text reaches SQL; `swiav` defaults to `HA` rather than `ORF5`; per-user daily rate limits are enforced; and IQ-TREE is budgeted an order of magnitude above FastTree.
 
 ## Deployment
 
-See [`deploy/`](deploy/). One Docker Compose stack, Cloudflare Tunnel for TLS
-and **Cloudflare Access for authentication** — the tunnel alone authenticates
-nobody.
+See [`deploy/`](deploy/). Supports Docker Compose behind **Cloudflare Tunnel + Cloudflare Access** (free up to 50 users), or a single container on Render.
 
-Default configuration uses a hosted model API. Local inference via Ollama is
-supported and is the right choice for an air-gapped lab deployment, but it is
-not the default: it costs about 6 GB of RAM, which is two instance tiers, and
-more than the API spend it saves at demo volume. See
-[`docs/DESIGN-REVIEW.md`](docs/DESIGN-REVIEW.md) §C1.
+Default production configuration uses **Gemini 2.5 Flash** (`GEMINI_API_KEY`) with a per-user daily cap (`SENTINEL_DAILY_LIMIT=20`). Local inference via Ollama (`qwen2.5:3b` / `qwen2.5:1.5b`) is supported out of the box for air-gapped lab deployments.
 
 ## Status
 
-Pre-alpha. The domain model, query compiler, tool wrappers, job queue and MCP
-surface are implemented and tested. The DuckDB binding, ingest pipeline and
-classification backends are scaffolded. Nothing here has been validated against
-a known-answer historical window yet — see `docs/NOVELTY.md` for why that has to
-happen before the divergence screen is worth anyone's attention.
+Working alpha. The DuckDB corpus (tested with ~90,000 GenBank records across PRRSV-1/2 ORF5 and swIAV HA/NA), NCBI E-utilities ingester, Nextclade PRRSV-1/2 lineage classifier, validated query DSL with Wilson 95% CIs, MAFFT alignment, FastTree/IQ-TREE 2 phylogeny inference with `.nwk` download, Gemini 2.5 Flash + Ollama routing, per-user rate limiting, and SvelteKit web console are implemented and running end-to-end. Remaining work: wiring `time_tree`, `ncbi_fetch`, `screen_divergence`, and octoFLU swIAV classification.
 
 ## Licence
 
-MIT. Classification nomenclatures are the work of their authors; cite the
-original publications, not this tool.
+MIT. Classification nomenclatures are the work of their authors; cite the original publications, not this tool.

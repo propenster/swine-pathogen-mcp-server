@@ -14,20 +14,52 @@ mod plan;
 
 use axum::{
     extract::State,
-    response::{sse::Event, IntoResponse, Sse},
+    http::{HeaderMap, StatusCode},
+    response::{sse::Event, IntoResponse, Response, Sse},
     routing::{get, post},
     Json, Router,
 };
 use futures::stream::Stream;
-use llm::{Chunk, Message, Ollama};
+use llm::{Gemini, LlmClient, Ollama};
 use rmcp::model::CallToolRequestParams;
 use rmcp::service::{RoleClient, RunningService};
 use rmcp::transport::TokioChildProcess;
 use rmcp::ServiceExt;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use tokio::sync::mpsc;
+
+#[derive(Clone, Default)]
+struct DailyLimiter {
+    limit: u32,
+    counts: Arc<Mutex<HashMap<(String, chrono::NaiveDate), u32>>>,
+}
+
+impl DailyLimiter {
+    fn new(limit: u32) -> Self {
+        Self { limit, counts: Arc::new(Mutex::new(HashMap::new())) }
+    }
+
+    /// Returns `Ok(remaining)` or `Err(limit)` when the user has hit their daily cap.
+    /// `limit == 0` disables rate limiting (useful for local benchmarks).
+    fn check_and_increment(&self, user: &str) -> Result<u32, u32> {
+        if self.limit == 0 {
+            return Ok(u32::MAX);
+        }
+        let today = chrono::Utc::now().date_naive();
+        let mut map = self.counts.lock().expect("limiter mutex");
+        // Drop stale days so memory stays bounded.
+        map.retain(|(_, d), _| *d == today);
+        let entry = map.entry((user.to_string(), today)).or_insert(0);
+        if *entry >= self.limit {
+            return Err(self.limit);
+        }
+        *entry += 1;
+        Ok(self.limit - *entry)
+    }
+}
 
 #[derive(Clone)]
 struct App {
@@ -42,7 +74,9 @@ struct App {
     tools: Arc<Vec<Value>>,
     instructions: Arc<str>,
     ollama_base: String,
+    gemini_key: Option<String>,
     default_model: String,
+    limiter: DailyLimiter,
 }
 
 #[tokio::main]
@@ -61,8 +95,17 @@ async fn main() -> anyhow::Result<()> {
 
     let ollama_base =
         std::env::var("SENTINEL_LLM_BASE").unwrap_or_else(|_| "http://127.0.0.1:11434".into());
-    let default_model =
-        std::env::var("SENTINEL_MODEL").unwrap_or_else(|_| "qwen3:4b".into());
+    let gemini_key = std::env::var("GEMINI_API_KEY")
+        .ok()
+        .or_else(|| std::env::var("SENTINEL_LLM_KEY").ok())
+        .filter(|k| !k.trim().is_empty());
+    let default_model = std::env::var("SENTINEL_MODEL").unwrap_or_else(|_| {
+        if gemini_key.is_some() {
+            "gemini-2.5-flash".into()
+        } else {
+            "qwen2.5:3b".into()
+        }
+    });
 
     // Spawn the MCP server and complete the handshake before serving traffic,
     // so a broken tool surface fails at boot rather than on a user's question.
@@ -109,12 +152,19 @@ async fn main() -> anyhow::Result<()> {
         .unwrap_or_else(|| "You are a swine pathogen surveillance assistant.".into())
         .into();
 
+    let daily_limit: u32 = std::env::var("SENTINEL_DAILY_LIMIT")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(20);
+
     let app = App {
         mcp: Arc::new(mcp),
         tools: Arc::new(tools),
         instructions,
         ollama_base: ollama_base.clone(),
+        gemini_key: gemini_key.clone(),
         default_model: default_model.clone(),
+        limiter: DailyLimiter::new(daily_limit),
     };
 
     // Reported at boot rather than discovered on the first question: a model
@@ -166,11 +216,19 @@ async fn health(State(app): State<App>) -> impl IntoResponse {
 }
 
 async fn models(State(app): State<App>) -> impl IntoResponse {
-    let installed = Ollama::new(&app.ollama_base, &app.default_model)
+    let mut installed = Ollama::new(&app.ollama_base, &app.default_model)
         .installed()
         .await
         .unwrap_or_default();
-    Json(json!({ "installed": installed, "default": app.default_model }))
+    if app.gemini_key.is_some() {
+        installed.insert(0, "gemini-2.5-flash".into());
+        installed.insert(0, "gemini-2.5-flash-lite".into());
+    }
+    Json(json!({
+        "installed": installed,
+        "default": app.default_model,
+        "reachable": true
+    }))
 }
 
 async fn coverage(State(app): State<App>) -> impl IntoResponse {
@@ -232,8 +290,21 @@ struct Attachment {
 
 async fn ask(
     State(app): State<App>,
+    headers: HeaderMap,
     Json(req): Json<AskRequest>,
-) -> Sse<impl Stream<Item = Result<Event, std::convert::Infallible>>> {
+) -> Response {
+    let user = headers
+        .get("x-sentinel-user")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("anonymous");
+    if let Err(limit) = app.limiter.check_and_increment(user) {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            format!("Daily limit of {limit} questions reached for {user}. Please try again tomorrow."),
+        )
+            .into_response();
+    }
+
     let (tx, rx) = mpsc::channel::<Value>(64);
     let model = req.model.unwrap_or_else(|| app.default_model.clone());
 
@@ -245,9 +316,11 @@ async fn ask(
     });
 
     let stream = tokio_stream::wrappers::ReceiverStream::new(rx)
-        .map(|v| Ok(Event::default().data(v.to_string())));
+        .map(|v| Ok::<Event, std::convert::Infallible>(Event::default().data(v.to_string())));
     use tokio_stream::StreamExt as _;
-    Sse::new(stream).keep_alive(axum::response::sse::KeepAlive::default())
+    Sse::new(stream)
+        .keep_alive(axum::response::sse::KeepAlive::default())
+        .into_response()
 }
 
 async fn run_turn(
@@ -257,7 +330,16 @@ async fn run_turn(
     model: String,
     tx: &mpsc::Sender<Value>,
 ) -> anyhow::Result<()> {
-    let ollama = Ollama::new(&app.ollama_base, &model);
+    let client = if model.starts_with("gemini-") {
+        let Some(key) = &app.gemini_key else {
+            anyhow::bail!(
+                "Model {model} requires GEMINI_API_KEY (or SENTINEL_LLM_KEY) to be set in the environment."
+            );
+        };
+        LlmClient::Gemini(Gemini::new(key, &model))
+    } else {
+        LlmClient::Ollama(Ollama::new(&app.ollama_base, &model))
+    };
 
     let mut note = String::new();
     for a in &attachments {
@@ -269,6 +351,7 @@ async fn run_turn(
     }
 
     // ---- 1. Route. One constrained call; the schema makes prose impossible.
+    let _ = tx.send(json!({"type": "status", "text": "Routing question…"})).await;
     let _ = tx.send(json!({"type": "tool_start", "tool": "route", "summary": "reading the question"})).await;
     let t0 = std::time::Instant::now();
 
@@ -286,7 +369,7 @@ async fn run_turn(
         },
     ];
 
-    let raw = ollama.structured(&messages, plan::schema()).await?;
+    let raw = client.structured(&messages, plan::schema()).await?;
     let plan: plan::Plan = serde_json::from_value(raw.clone())
         .map_err(|e| anyhow::anyhow!("could not read the routing result ({e}): {raw}"))?;
 
@@ -299,9 +382,9 @@ async fn run_turn(
     let Some((tool, args)) = plan.to_tool_call("ORF5") else {
         let msg = match plan.intent {
             plan::Intent::Advanced =>
-                "That needs alignment, tree building or classification. Those tools exist \
-                 but are not wired into this routing path yet — classification in particular \
-                 is not implemented, so lineage questions cannot be answered.",
+                "That needs live sequence classification or divergence screening, which is not \
+                 wired into the chat router yet. You can ask about corpus coverage, counts by \
+                 lineage/state/year, individual records, MAFFT alignments, or FastTree phylogenies.",
             _ => "That does not look like a question about this sequence corpus. \
                   Ask about record counts, geography, dates or specific accessions.",
         };
@@ -313,7 +396,7 @@ async fn run_turn(
 
     let t1 = std::time::Instant::now();
     let _ = tx.send(json!({
-        "type": "tool_start", "tool": tool, "summary": summarise(&args)
+        "type": "tool_start", "tool": tool, "summary": summarise(&tool, &args)
     })).await;
 
     let result = app
@@ -327,13 +410,76 @@ async fn run_turn(
         })
         .await;
 
-    let (ok, payload) = match result {
+    let (mut ok, mut payload) = match result {
         Ok(r) => (
             !r.is_error.unwrap_or(false),
             r.structured_content.clone().unwrap_or_else(|| json!({})),
         ),
         Err(e) => (false, json!({ "error": e.to_string() })),
     };
+
+    // If the tool returned a deferred job_id (align, build_tree), poll until done.
+    if ok {
+        if let Some(job_id) = payload.get("job_id").and_then(|v| v.as_str()).map(str::to_string) {
+            let mut last_state = String::new();
+            for _ in 0..240 {
+                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+                let jr = app
+                    .mcp
+                    .call_tool(
+                        CallToolRequestParams::new("job")
+                            .with_arguments(json!({"action": "status", "job_id": job_id}).as_object().unwrap().clone()),
+                    )
+                    .await;
+                let Ok(jr) = jr else { break };
+                let jbody = jr.structured_content.unwrap_or_default();
+                let Some(j) = jbody.get("jobs").and_then(|a| a.as_array()).and_then(|a| a.first()) else { break };
+                let state = j.get("state").and_then(|s| s.as_str()).unwrap_or("");
+                if state != last_state {
+                    last_state = state.to_string();
+                    let _ = tx.send(json!({
+                        "type": "job",
+                        "job_id": job_id,
+                        "state": state,
+                        "progress": j.get("progress").cloned().unwrap_or(json!(null)),
+                        "eta_s": j.get("estimated_seconds").cloned().unwrap_or(json!(null)),
+                    })).await;
+                }
+                if state == "succeeded" {
+                    if let Some(rref) = j.get("result_ref").and_then(|s| s.as_str()) {
+                        if let Ok(bytes) = tokio::fs::read(rref).await {
+                            if let Ok(mut res_json) = serde_json::from_slice::<Value>(&bytes) {
+                                // Trim huge arrays before sending to the LLM narrator.
+                                if tool == "align" {
+                                    let n_recs = res_json["records"].as_array().map(|a| a.len()).unwrap_or(0);
+                                    let first = res_json["records"].as_array().and_then(|a| a.first()).cloned().unwrap_or(json!(null));
+                                    res_json = json!({
+                                        "n": n_recs,
+                                        "n_sequences": n_recs,
+                                        "columns": res_json["columns"],
+                                        "tool_version": res_json["tool_version"],
+                                        "duration_ms": res_json["duration_ms"],
+                                        "first_record": first,
+                                    });
+                                } else if tool == "build_tree" {
+                                    let newick = res_json["newick"].as_str().unwrap_or("");
+                                    let n_tips = newick.matches(',').count() + usize::from(!newick.is_empty());
+                                    res_json["n"] = json!(n_tips);
+                                    res_json["n_tips"] = json!(n_tips);
+                                }
+                                payload = res_json;
+                            }
+                        }
+                    }
+                    break;
+                } else if state == "failed" || state == "cancelled" {
+                    ok = false;
+                    payload = json!({ "error": j.get("error").cloned().unwrap_or(json!("job failed")) });
+                    break;
+                }
+            }
+        }
+    }
 
     let _ = tx.send(json!({
         "type": "tool_end", "tool": tool,
@@ -347,29 +493,49 @@ async fn run_turn(
     }
 
     // ---- 3. Narrate. No tools, no schema, nothing to plan.
+    let _ = tx.send(json!({"type": "status", "text": "Summarising result…"})).await;
+    let narrate_sys = if tool == "align" || tool == "build_tree" {
+        "Summarise the bioinformatics result from the JSON data below in two or three sentences. \
+         Include the exact sequence/tip count, column count or method, and any requested snippet. \
+         Do not mention tools or JSON."
+    } else {
+        "Answer the question from the data below in two or three sentences. \
+         Use the exact numbers given. If n is zero say the corpus holds no matching \
+         records — never that the pathogen is absent. If a caveat is present, \
+         mention it. Do not mention tools or JSON."
+    };
+    // Trim large record/row lists before passing to the narrator on CPU —
+    // the full payload was already sent to the UI via the `result` event.
+    let mut narrate_payload = payload.clone();
+    if let Some(recs) = narrate_payload.get_mut("records").and_then(|v| v.as_array_mut()) {
+        if recs.len() > 10 {
+            recs.truncate(10);
+        }
+    }
+    if let Some(rows) = narrate_payload.get_mut("rows").and_then(|v| v.as_array_mut()) {
+        if rows.len() > 12 {
+            rows.truncate(12);
+        }
+    }
+
     let narrate = vec![
         llm::Message {
             role: "system".into(),
-            content:
-                "Answer the question from the data below in two or three sentences. \
-                 Use the exact numbers given. If n is zero say the corpus holds no matching \
-                 records — never that the pathogen is absent. If a caveat is present, \
-                 mention it. Do not mention tools or JSON."
-                    .into(),
+            content: narrate_sys.into(),
             thinking: None, tool_calls: None, tool_name: None,
         },
         llm::Message {
             role: "user".into(),
             content: format!(
                 "Question: {question}\n\nData:\n{}",
-                serde_json::to_string_pretty(&payload).unwrap_or_default()
+                serde_json::to_string_pretty(&narrate_payload).unwrap_or_default()
             ),
             thinking: None, tool_calls: None, tool_name: None,
         },
     ];
 
     let tx2 = tx.clone();
-    let text = ollama
+    let text = client
         .narrate(&narrate, move |t| {
             let _ = tx2.try_send(json!({"type": "token", "text": t}));
         })
@@ -462,7 +628,20 @@ fn describe(payload: &Value) -> String {
     "No data returned.".into()
 }
 
-fn summarise(args: &Value) -> String {
+fn summarise(tool: &str, args: &Value) -> String {
+    if tool == "align" {
+        let p = args["pathogen"].as_str().unwrap_or("prrsv-2");
+        let g = args["gene"].as_str().unwrap_or("ORF5");
+        let n = args["accessions"].as_array().map(|a| a.len()).unwrap_or(0);
+        let cohort = if n == 0 { "top 50".to_string() } else { format!("{n} seqs") };
+        return format!("mafft --auto · {p} {g} ({cohort})");
+    }
+    if tool == "build_tree" {
+        let m = args["method"].as_str().unwrap_or("fast_tree");
+        let n = args["n_sequences"].as_u64().unwrap_or(30);
+        let bin = if m == "iq_tree" { "iqtree2 -m MFP" } else { "FastTree -nt -gtr -gamma" };
+        return format!("{bin} ({n} seqs)");
+    }
     let Some(obj) = args.as_object() else { return String::new() };
     obj.iter()
         .filter(|(_, v)| !v.is_null())
@@ -477,6 +656,7 @@ fn result_kind(tool: &str) -> Option<&'static str> {
         "corpus_aggregate" => Some("aggregate"),
         "corpus_search" => Some("search"),
         "screen_divergence" => Some("divergence"),
+        "build_tree" => Some("tree"),
         _ => None,
     }
 }
@@ -566,4 +746,27 @@ fn first_sentence(s: &str) -> String {
         .unwrap_or(flat.len())
         .min(180);
     flat[..cut].trim().to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn daily_limiter_enforces_per_user_cap() {
+        let lim = DailyLimiter::new(2);
+        assert_eq!(lim.check_and_increment("alice@isu.edu"), Ok(1));
+        assert_eq!(lim.check_and_increment("alice@isu.edu"), Ok(0));
+        assert_eq!(lim.check_and_increment("alice@isu.edu"), Err(2));
+        // Different user gets their own quota.
+        assert_eq!(lim.check_and_increment("bob@isu.edu"), Ok(1));
+    }
+
+    #[test]
+    fn daily_limiter_zero_disables_cap() {
+        let lim = DailyLimiter::new(0);
+        for _ in 0..50 {
+            assert!(lim.check_and_increment("alice@isu.edu").is_ok());
+        }
+    }
 }

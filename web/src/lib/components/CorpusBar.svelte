@@ -33,7 +33,7 @@
 </script>
 
 <header class="app-bar">
-  <div class="app-brand"><span class="brand-mark">◆</span>Sentinel</div>
+  <div class="app-brand"><span class="brand-mark">◆</span>SPMS <span class="brand-sub">Swine Pathogen MCP Server</span></div>
 
   <div class="corpus-strip">
     {#each corpus.strata as s}

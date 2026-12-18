@@ -1,5 +1,6 @@
 /target
-/data/*.duckdb
+*.duckdb
+*.duckdb.wal
 /data/snapshots
 /data/refs/*/
 /cache

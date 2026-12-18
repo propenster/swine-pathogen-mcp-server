@@ -138,7 +138,13 @@ pub async fn run(
             let _ = child.kill().await;
             return Err(ToolError::Timeout { tool, limit_s: limits.wall_clock_s });
         }
-        _ = cancel.wait_for(|c| *c) => {
+        _ = async {
+            while !*cancel.borrow_and_update() {
+                if cancel.changed().await.is_err() {
+                    std::future::pending::<()>().await;
+                }
+            }
+        } => {
             let _ = child.kill().await;
             return Err(ToolError::Cancelled);
         }

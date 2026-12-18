@@ -144,10 +144,11 @@ impl Ollama {
             "messages": messages,
             "stream": false,
             "format": schema,
+            "keep_alive": "30m",
             // Reasoning is explicitly off here whatever the global setting:
             // this call has one job and thinking about it is pure latency.
             "think": false,
-            "options": { "temperature": 0.0, "num_predict": 512 }
+            "options": { "temperature": 0.1, "repeat_penalty": 1.15, "num_predict": 256 }
         });
         let res = self
             .http
@@ -174,8 +175,9 @@ impl Ollama {
             "model": self.model,
             "messages": messages,
             "stream": true,
+            "keep_alive": "30m",
             "think": false,
-            "options": { "temperature": 0.3, "num_predict": 700 }
+            "options": { "temperature": 0.3, "num_predict": 300 }
         });
         let res = self
             .http
@@ -309,6 +311,154 @@ impl Ollama {
 }
 
 
+/// Unified client for local Ollama or hosted Gemini API.
+pub enum LlmClient {
+    Ollama(Ollama),
+    Gemini(Gemini),
+}
+
+impl LlmClient {
+    pub async fn structured(&self, messages: &[Message], schema: Value) -> Result<Value> {
+        match self {
+            Self::Ollama(o) => o.structured(messages, schema).await,
+            Self::Gemini(g) => g.structured(messages, schema).await,
+        }
+    }
+
+    pub async fn narrate(&self, messages: &[Message], on: impl FnMut(&str)) -> Result<String> {
+        match self {
+            Self::Ollama(o) => o.narrate(messages, on).await,
+            Self::Gemini(g) => g.narrate(messages, on).await,
+        }
+    }
+}
+
+pub struct Gemini {
+    api_key: String,
+    model: String,
+    http: reqwest::Client,
+}
+
+impl Gemini {
+    pub fn new(api_key: impl Into<String>, model: impl Into<String>) -> Self {
+        Self {
+            api_key: api_key.into(),
+            model: model.into(),
+            http: reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(60))
+                .build()
+                .expect("client"),
+        }
+    }
+
+    fn build_request(&self, messages: &[Message], gen_cfg: Value) -> Value {
+        let mut system_parts = Vec::new();
+        let mut contents = Vec::new();
+        for m in messages {
+            if m.role == "system" {
+                system_parts.push(json!({ "text": m.content }));
+            } else {
+                let role = if m.role == "assistant" { "model" } else { "user" };
+                contents.push(json!({ "role": role, "parts": [{ "text": m.content }] }));
+            }
+        }
+        let mut body = json!({
+            "contents": contents,
+            "generationConfig": gen_cfg,
+        });
+        if !system_parts.is_empty() {
+            body["systemInstruction"] = json!({ "parts": system_parts });
+        }
+        body
+    }
+
+    pub async fn structured(&self, messages: &[Message], schema: Value) -> Result<Value> {
+        let url = format!(
+            "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}",
+            self.model, self.api_key
+        );
+        let gen_cfg = json!({
+            "temperature": 0.1,
+            "maxOutputTokens": 256,
+            "responseMimeType": "application/json",
+            "responseSchema": to_gemini_schema(&schema),
+        });
+        let res = self.http.post(&url).json(&self.build_request(messages, gen_cfg)).send().await?;
+        if !res.status().is_success() {
+            bail!("Gemini API error ({}): {}", res.status(), res.text().await.unwrap_or_default());
+        }
+        let v: Value = res.json().await?;
+        let text = v["candidates"][0]["content"]["parts"][0]["text"]
+            .as_str()
+            .unwrap_or("{}");
+        serde_json::from_str(text)
+            .with_context(|| format!("Gemini did not return valid JSON: {text}"))
+    }
+
+    pub async fn narrate(
+        &self,
+        messages: &[Message],
+        mut on: impl FnMut(&str),
+    ) -> Result<String> {
+        let url = format!(
+            "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}",
+            self.model, self.api_key
+        );
+        let gen_cfg = json!({
+            "temperature": 0.3,
+            "maxOutputTokens": 400,
+        });
+        let res = self.http.post(&url).json(&self.build_request(messages, gen_cfg)).send().await?;
+        if !res.status().is_success() {
+            bail!("Gemini API error ({}): {}", res.status(), res.text().await.unwrap_or_default());
+        }
+        let v: Value = res.json().await?;
+        let text = v["candidates"][0]["content"]["parts"][0]["text"]
+            .as_str()
+            .unwrap_or("")
+            .to_string();
+        if !text.is_empty() {
+            on(&text);
+        }
+        Ok(text)
+    }
+}
+
+/// Converts JSON Schema Draft 7 nullable unions (`"type": ["string", "null"]`)
+/// into Gemini's OpenAPI 3.0 subset (`"type": "string", "nullable": true`).
+fn to_gemini_schema(v: &Value) -> Value {
+    match v {
+        Value::Object(map) => {
+            let mut out = serde_json::Map::new();
+            for (k, val) in map {
+                if k == "type" {
+                    if let Value::Array(arr) = val {
+                        let nullable = arr.iter().any(|x| x.as_str() == Some("null"));
+                        if let Some(primary) = arr.iter().find(|x| x.as_str() != Some("null")) {
+                            out.insert("type".into(), primary.clone());
+                        }
+                        if nullable {
+                            out.insert("nullable".into(), json!(true));
+                        }
+                        continue;
+                    }
+                }
+                if k == "enum" {
+                    if let Value::Array(arr) = val {
+                        let cleaned: Vec<Value> = arr.iter().filter(|x| !x.is_null()).cloned().collect();
+                        out.insert("enum".into(), Value::Array(cleaned));
+                        continue;
+                    }
+                }
+                out.insert(k.clone(), to_gemini_schema(val));
+            }
+            Value::Object(out)
+        }
+        Value::Array(a) => Value::Array(a.iter().map(to_gemini_schema).collect()),
+        other => other.clone(),
+    }
+}
+
 /// Removes `<think>…</think>` spans from a streamed token sequence, carrying
 /// the open/closed state across chunk boundaries.
 fn split_think(chunk: &str, in_think: &mut bool) -> Vec<String> {
@@ -372,5 +522,19 @@ mod tests {
     fn plain_text_passes_through() {
         let mut st = false;
         assert_eq!(split_think("just an answer", &mut st), vec!["just an answer"]);
+    }
+
+    #[test]
+    fn gemini_schema_converts_nullable_types_and_enums() {
+        let s = json!({
+            "type": "object",
+            "properties": {
+                "pathogen": { "type": ["string", "null"], "enum": ["prrsv-2", null] }
+            }
+        });
+        let g = to_gemini_schema(&s);
+        assert_eq!(g["properties"]["pathogen"]["type"], "string");
+        assert_eq!(g["properties"]["pathogen"]["nullable"], true);
+        assert_eq!(g["properties"]["pathogen"]["enum"], json!(["prrsv-2"]));
     }
 }

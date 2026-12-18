@@ -71,6 +71,17 @@ impl Corpus {
         Ok(Self { conn: Arc::new(Mutex::new(conn)) })
     }
 
+    pub fn open_read_only(path: impl AsRef<Path>) -> Result<Self> {
+        let cfg = duckdb::Config::default()
+            .access_mode(duckdb::AccessMode::ReadOnly)
+            .context("configuring read-only duckdb")
+            .map_err(StoreError::Other)?;
+        let conn = Connection::open_with_flags(path.as_ref(), cfg)
+            .context("opening corpus read-only")
+            .map_err(StoreError::Other)?;
+        Ok(Self { conn: Arc::new(Mutex::new(conn)) })
+    }
+
     pub fn open_in_memory() -> Result<Self> {
         let conn = Connection::open_in_memory()
             .context("opening in-memory corpus")
@@ -243,6 +254,56 @@ impl Corpus {
         let conn = self.conn.lock().expect("corpus mutex");
         conn.query_row("SELECT count(*) FROM sequences", [], |r| r.get(0))
             .map_err(|e| StoreError::Other(e.into()))
+    }
+
+    /// Fetches sequences as `(accession, sequence_bytes)` for alignment or tree building.
+    pub fn fetch_sequences(
+        &self,
+        pathogen: &str,
+        gene: &str,
+        accessions: &[String],
+        limit: usize,
+    ) -> Result<Vec<(String, Vec<u8>)>> {
+        let conn = self.conn.lock().expect("corpus mutex");
+        if accessions.is_empty() {
+            let mut stmt = conn
+                .prepare(
+                    "SELECT accession, sequence FROM sequences
+                     WHERE pathogen = ? AND segment_name = ? AND analysis_grade = TRUE
+                     ORDER BY collected_lower DESC NULLS LAST
+                     LIMIT ?",
+                )
+                .map_err(|e| StoreError::Other(e.into()))?;
+            let rows = stmt
+                .query_map(duckdb::params![pathogen, gene, limit as i64], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?))
+                })
+                .map_err(|e| StoreError::Other(e.into()))?;
+            rows.collect::<std::result::Result<Vec<_>, _>>()
+                .map_err(|e| StoreError::Other(e.into()))
+        } else {
+            let placeholders = vec!["?"; accessions.len()].join(", ");
+            let sql = format!(
+                "SELECT accession, sequence FROM sequences WHERE accession IN ({placeholders}) LIMIT ?"
+            );
+            let mut stmt = conn.prepare(&sql).map_err(|e| StoreError::Other(e.into()))?;
+            let mut params: Vec<Box<dyn ToSql>> = accessions
+                .iter()
+                .map(|a| Box::new(a.clone()) as Box<dyn ToSql>)
+                .collect();
+            params.push(Box::new(limit as i64));
+            let mut rows = stmt
+                .query(params_from_iter(params.iter().map(|b| b.as_ref())))
+                .map_err(|e| StoreError::Other(e.into()))?;
+            let mut out = Vec::new();
+            while let Some(r) = rows.next().map_err(|e| StoreError::Other(e.into()))? {
+                out.push((
+                    r.get::<_, String>(0).map_err(|e| StoreError::Other(e.into()))?,
+                    r.get::<_, Vec<u8>>(1).map_err(|e| StoreError::Other(e.into()))?,
+                ));
+            }
+            Ok(out)
+        }
     }
 
     /// Writes classification results back after a Nextclade run.

@@ -20,6 +20,7 @@ async fn main() -> Result<()> {
         .init();
 
     let mode = std::env::args().nth(1).unwrap_or_else(|| "stdio".into());
+    ensure_bio_tools_on_path();
     let heavy = std::env::var("SENTINEL_MAX_HEAVY_JOBS")
         .ok()
         .and_then(|v| v.parse().ok())
@@ -69,4 +70,28 @@ async fn serve_http(server: SentinelServer, addr: &str) -> Result<()> {
 #[cfg(not(feature = "http"))]
 async fn serve_http(_server: SentinelServer, _addr: &str) -> Result<()> {
     anyhow::bail!("rebuild with `--features http` for the streamable HTTP transport")
+}
+
+/// If `mafft` is not on `PATH` (e.g. `sentinel-api` launched from a shell
+/// without `mamba activate bio`), append common local conda/mamba bin dirs.
+fn ensure_bio_tools_on_path() {
+    let path = std::env::var("PATH").unwrap_or_default();
+    let has_mafft = std::env::split_paths(&path).any(|d| d.join("mafft").is_file());
+    if has_mafft {
+        return;
+    }
+    let home = std::env::var("HOME").unwrap_or_default();
+    let mut dirs: Vec<std::path::PathBuf> = std::env::split_paths(&path).collect();
+    for env_name in ["bio", "sentinel"] {
+        let bin = std::path::PathBuf::from(&home)
+            .join("miniforge3/envs")
+            .join(env_name)
+            .join("bin");
+        if bin.is_dir() {
+            dirs.push(bin);
+        }
+    }
+    if let Ok(joined) = std::env::join_paths(dirs) {
+        std::env::set_var("PATH", joined);
+    }
 }

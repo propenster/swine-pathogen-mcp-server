@@ -54,8 +54,12 @@ services:
       # run_python refuses to execute without this set. It names the sandbox
       # profile; arbitrary code execution is not something to leave on a default.
       SENTINEL_PYTHON_SANDBOX: ${SENTINEL_PYTHON_SANDBOX:-bubblewrap-nonet}
-      # Pluggable. Swap to http://ollama:11434 with the local-llm profile.
-      SENTINEL_LLM_BASE: ${SENTINEL_LLM_BASE:-https://api.anthropic.com}
+      # Pluggable. Set GEMINI_API_KEY for Gemini 2.5 Flash, or point at
+      # http://ollama:11434 with the local-llm profile.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SENTINEL_MODEL: ${SENTINEL_MODEL:-gemini-2.5-flash}
+      SENTINEL_DAILY_LIMIT: ${SENTINEL_DAILY_LIMIT:-20}
+      SENTINEL_LLM_BASE: ${SENTINEL_LLM_BASE:-http://ollama:11434}
       SENTINEL_LLM_KEY: ${SENTINEL_LLM_KEY:-}
       NCBI_API_KEY: ${NCBI_API_KEY:-}
       RUST_LOG: ${RUST_LOG:-sentinel=info}

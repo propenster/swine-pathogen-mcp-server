@@ -341,12 +341,76 @@ impl SentinelServer {
         &self,
         Parameters(req): Parameters<AlignToolRequest>,
     ) -> Result<Json<Accepted>, String> {
-        let est = (req.accessions.len() as u64 / 50).max(5);
+        let records = if let Some(fasta) = &req.fasta {
+            sentinel_core::fasta::parse(fasta).map_err(|e| e.to_string())?
+        } else if let Some(corpus) = &self.corpus {
+            let rows = corpus
+                .fetch_sequences(&req.pathogen.to_ascii_lowercase(), &req.gene.to_ascii_uppercase(), &req.accessions, 50)
+                .map_err(|e| e.to_string())?;
+            rows.into_iter()
+                .map(|(id, seq)| sentinel_core::fasta::FastaRecord { id, description: None, seq })
+                .collect()
+        } else {
+            return Err("no fasta provided and no corpus loaded".into());
+        };
+
+        if records.len() < 2 {
+            return Err(format!("need at least 2 sequences to align, got {}", records.len()));
+        }
+        if records.len() > 100 {
+            return Err(format!("cohort has {} sequences; capped at 100 to bound compute", records.len()));
+        }
+
+        let est = (records.len() as u64 / 50).max(2);
+        let mode = req.mode.unwrap_or(sentinel_tools::align::AlignMode::Auto);
+        let digest = format!("align:{}:{}:{}", req.pathogen, req.gene, records.len());
+        let job = sentinel_tools::job::Job::new("align", digest, Some(est));
+        let (job_id, cancel) = self.jobs.submit(job).await;
+        let queued_ahead = self.jobs.queued_ahead().await;
+
+        let jobs = Arc::clone(&self.jobs);
+        let jid = job_id.clone();
+        tokio::spawn(async move {
+            let _permit = jobs.acquire_heavy().await;
+            jobs.update(&jid, |j| {
+                j.state = sentinel_tools::job::JobState::Running;
+                j.started_at = Some(chrono::Utc::now());
+            }).await;
+
+            let workdir = std::path::PathBuf::from("/tmp/sentinel-jobs").join(&jid);
+            let _ = tokio::fs::create_dir_all(&workdir).await;
+            let align_req = sentinel_tools::align::AlignRequest {
+                mode,
+                input: records,
+                reference_alignment: None,
+                limits: sentinel_tools::proc::Limits::default(),
+            };
+            match sentinel_tools::align::align(align_req, &workdir, cancel, None).await {
+                Ok(aln) => {
+                    let out_path = workdir.join("result.json");
+                    let _ = tokio::fs::write(&out_path, serde_json::to_vec(&aln).unwrap_or_default()).await;
+                    jobs.update(&jid, |j| {
+                        j.state = sentinel_tools::job::JobState::Succeeded;
+                        j.finished_at = Some(chrono::Utc::now());
+                        j.result_ref = Some(out_path.display().to_string());
+                        j.progress = Some(1.0);
+                    }).await;
+                }
+                Err(e) => {
+                    jobs.update(&jid, |j| {
+                        j.state = sentinel_tools::job::JobState::Failed;
+                        j.finished_at = Some(chrono::Utc::now());
+                        j.error = Some(e.to_string());
+                    }).await;
+                }
+            }
+        });
+
         Ok(Json(Accepted {
-            job_id: "pending".into(),
+            job_id,
             estimated_seconds: est,
-            queued_ahead: self.jobs.queued_ahead().await,
-            note: "Poll with job(action='status'). Do not poll in a tight loop.".into(),
+            queued_ahead,
+            note: "Poll with job(action='status').".into(),
         }))
     }
 
@@ -362,16 +426,101 @@ impl SentinelServer {
         &self,
         Parameters(req): Parameters<TreeToolRequest>,
     ) -> Result<Json<Accepted>, String> {
+        if req.n_sequences > 100 {
+            return Err(format!("requested {} sequences; capped at 100 to bound compute", req.n_sequences));
+        }
         let est = sentinel_tools::tree::estimate_seconds(
             req.method,
             req.n_sequences,
             req.n_sites.unwrap_or(603),
             req.ufboot.is_some(),
         );
+        let digest = format!("tree:{}:{:?}:{}", req.alignment_ref, req.method, req.n_sequences);
+        let job = sentinel_tools::job::Job::new("build_tree", digest, Some(est));
+        let (job_id, cancel) = self.jobs.submit(job).await;
+        let queued_ahead = self.jobs.queued_ahead().await;
+
+        let jobs = Arc::clone(&self.jobs);
+        let corpus = self.corpus.clone();
+        let jid = job_id.clone();
+        tokio::spawn(async move {
+            let _permit = jobs.acquire_heavy().await;
+            jobs.update(&jid, |j| {
+                j.state = sentinel_tools::job::JobState::Running;
+                j.started_at = Some(chrono::Utc::now());
+            }).await;
+
+            let workdir = std::path::PathBuf::from("/tmp/sentinel-jobs").join(&jid);
+            let _ = tokio::fs::create_dir_all(&workdir).await;
+            let aln_path = workdir.join("aln.fasta");
+
+            // If alignment_ref is a path to an existing file, use it; otherwise align top 30 corpus sequences.
+            let ready = if std::path::Path::new(&req.alignment_ref).is_file() {
+                tokio::fs::copy(&req.alignment_ref, &aln_path).await.map(|_| ()).map_err(|e| e.to_string())
+            } else if let Some(c) = corpus {
+                match c.fetch_sequences("prrsv-2", "ORF5", &[], req.n_sequences.clamp(3, 50)) {
+                    Ok(rows) if rows.len() >= 3 => {
+                        let recs: Vec<_> = rows.into_iter().map(|(id, seq)| sentinel_core::fasta::FastaRecord { id, description: None, seq }).collect();
+                        let areq = sentinel_tools::align::AlignRequest {
+                            mode: sentinel_tools::align::AlignMode::Auto,
+                            input: recs,
+                            reference_alignment: None,
+                            limits: sentinel_tools::proc::Limits::default(),
+                        };
+                        match sentinel_tools::align::align(areq, &workdir, cancel.clone(), None).await {
+                            Ok(aln) => tokio::fs::write(&aln_path, aln.to_fasta()).await.map_err(|e| e.to_string()),
+                            Err(e) => Err(e.to_string()),
+                        }
+                    }
+                    Ok(rows) => Err(format!("need at least 3 sequences, got {}", rows.len())),
+                    Err(e) => Err(e.to_string()),
+                }
+            } else {
+                Err("no alignment file and no corpus loaded".into())
+            };
+
+            match ready {
+                Ok(()) => {
+                    let treq = sentinel_tools::tree::TreeRequest {
+                        method: req.method,
+                        model: req.model,
+                        ufboot: req.ufboot,
+                        outgroup: req.outgroup,
+                    };
+                    match sentinel_tools::tree::build(&treq, &aln_path, &workdir, &sentinel_tools::proc::Limits::default(), cancel, None).await {
+                        Ok(tree) => {
+                            let out_path = workdir.join("result.json");
+                            let _ = tokio::fs::write(&out_path, serde_json::to_vec(&tree).unwrap_or_default()).await;
+                            jobs.update(&jid, |j| {
+                                j.state = sentinel_tools::job::JobState::Succeeded;
+                                j.finished_at = Some(chrono::Utc::now());
+                                j.result_ref = Some(out_path.display().to_string());
+                                j.progress = Some(1.0);
+                            }).await;
+                        }
+                        Err(e) => {
+                            jobs.update(&jid, |j| {
+                                j.state = sentinel_tools::job::JobState::Failed;
+                                j.finished_at = Some(chrono::Utc::now());
+                                j.error = Some(e.to_string());
+                            }).await;
+                        }
+                    }
+                }
+                Err(e) => {
+                    jobs.update(&jid, |j| {
+                        j.state = sentinel_tools::job::JobState::Failed;
+                        j.finished_at = Some(chrono::Utc::now());
+                        j.error = Some(e);
+                    }).await;
+                }
+            }
+        });
+
         Ok(Json(Accepted {
-            job_id: "pending".into(),
+            job_id,
             estimated_seconds: est,
-            queued_ahead: self.jobs.queued_ahead().await,
+            queued_ahead,
             note: if est > 300 {
                 "This will take several minutes. Confirm with the user before waiting, or \
                  offer fast_tree instead."

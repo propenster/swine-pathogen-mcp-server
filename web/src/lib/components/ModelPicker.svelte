@@ -1,25 +1,20 @@
 <script lang="ts">
-  import { MODELS, usable, type ModelOption } from '$lib/models';
+  import { catalogue, type ModelOption } from '$lib/models';
 
   let { value = $bindable(), installed = [] }: {
     value: string;
-    /** Tags Ollama reports as pulled. Anything else is shown as needing a pull. */
+    /** Chat models Ollama reports as pulled. */
     installed?: string[];
   } = $props();
 
   let open = $state(false);
-  const current = $derived(MODELS.find((m) => m.id === value) ?? MODELS[0]);
-  const local = $derived(MODELS.filter((m) => m.provider === 'ollama'));
-  const api = $derived(MODELS.filter((m) => m.provider === 'api'));
+  const options = $derived(catalogue(installed));
+  const current = $derived(options.find((m) => m.id === value));
 
   function choose(m: ModelOption) {
-    if (!usable(m)) return;
     value = m.id;
     open = false;
   }
-
-  const isInstalled = (m: ModelOption) =>
-    m.provider !== 'ollama' || installed.length === 0 || installed.includes(m.id);
 </script>
 
 <svelte:window onclick={(e) => {
@@ -28,40 +23,33 @@
 
 <div class="model-picker">
   <button class="model-btn" onclick={(e) => { e.stopPropagation(); open = !open; }}>
-    <span class="model-dot" class:api={current.provider === 'api'}></span>
-    {current.label}
+    <span class="model-dot"></span>
+    {current?.label ?? (value || 'no model')}
     <span class="chev-sm">▾</span>
   </button>
 
   {#if open}
     <div class="model-menu" role="listbox">
       <div class="model-group">Local · Ollama</div>
-      {#each local as m}
+      {#if options.length === 0}
+        <div class="model-opt-note" style="padding:8px 12px">
+          Ollama reports no chat models. Run <code>ollama pull qwen2.5:1.5b</code>.
+        </div>
+      {/if}
+      {#each options as m}
         <button
           class="model-opt"
-          class:disabled={!usable(m)}
+          role="option"
           aria-selected={m.id === value}
           onclick={() => choose(m)}
         >
           <div class="model-opt-top">
             <span class="model-opt-name">{m.label}</span>
-            {#if m.recommended}<span class="pill accent">suggested</span>{/if}
-            {#if m.tools === 'none'}<span class="pill high">no tool calling</span>
-            {:else if !isInstalled(m)}<span class="pill low">not pulled</span>{/if}
-            <span class="model-opt-size">{m.size}</span>
+            {#if m.speed === 'fast'}<span class="pill accent">fast on CPU</span>
+            {:else if m.speed === 'slow'}<span class="pill low">slow on CPU</span>{/if}
+            <span class="model-opt-size">{m.id}</span>
           </div>
-          <div class="model-opt-note">{m.note}</div>
-          {#if m.tools !== 'none' && !isInstalled(m)}
-            <code class="model-pull">ollama pull {m.id}</code>
-          {/if}
-        </button>
-      {/each}
-
-      <div class="model-group">Hosted API</div>
-      {#each api as m}
-        <button class="model-opt" aria-selected={m.id === value} onclick={() => choose(m)}>
-          <div class="model-opt-top"><span class="model-opt-name">{m.label}</span></div>
-          <div class="model-opt-note">{m.note}</div>
+          {#if m.note}<div class="model-opt-note">{m.note}</div>{/if}
         </button>
       {/each}
     </div>

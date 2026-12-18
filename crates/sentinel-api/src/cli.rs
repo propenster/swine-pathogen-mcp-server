@@ -84,7 +84,8 @@ async fn main() -> Result<()> {
             println!("commands doctor coverage sample ingest ask digest tools version");
             Ok(())
         }
-        Some(cmd @ ("classify" | "snapshot")) => bail!(
+        Some("classify") => do_classify(&args).await,
+        Some(cmd @ "snapshot") => bail!(
             "`sentinel {cmd}` is not implemented yet.\n\n\
              Ingest works — run `sentinel ingest` first. Classification \
              against the Nextclade PRRSV-2 dataset is the next piece; until \
@@ -342,12 +343,86 @@ async fn do_ingest(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+async fn do_classify(args: &[String]) -> Result<()> {
+    let pathogen = flag(args, "--pathogen").unwrap_or_else(|| "prrsv-2".into());
+    let gene = flag(args, "--gene").unwrap_or_else(|| "ORF5".into()).to_uppercase();
+    let ds = match (pathogen.as_str(), gene.as_str()) {
+        ("prrsv-2", "ORF5") => "data/refs/prrsv2_orf5",
+        ("prrsv-1", "ORF5") => "data/refs/prrsv1_orf5",
+        _ => bail!("no Nextclade dataset configured for {pathogen}/{gene}"),
+    };
+    if !std::path::Path::new(ds).exists() {
+        bail!("dataset directory {ds} not found");
+    }
+    let path = db_path(args);
+    let corpus = Corpus::open(&path)?;
+    let rows = corpus.fetch_sequences(&pathogen, &gene, &[], 50_000)?;
+    if rows.is_empty() {
+        println!("No analysis-grade {pathogen}/{gene} records to classify.");
+        return Ok(());
+    }
+    let fasta_path = "/tmp/sentinel-classify.fasta";
+    let tsv_path = "/tmp/sentinel-classify.tsv";
+    let mut fasta = String::new();
+    for (acc, seq) in &rows {
+        fasta.push('>');
+        fasta.push_str(acc);
+        fasta.push('\n');
+        fasta.push_str(&String::from_utf8_lossy(seq));
+        fasta.push('\n');
+    }
+    std::fs::write(fasta_path, fasta)?;
+
+    let mut path_env = std::env::var("PATH").unwrap_or_default();
+    if let Ok(home) = std::env::var("HOME") {
+        path_env = format!("{home}/miniforge3/envs/bio/bin:{home}/miniforge3/envs/sentinel/bin:{path_env}");
+    }
+    println!("Classifying {} {pathogen}/{gene} sequences with Nextclade…", rows.len());
+    let status = tokio::process::Command::new("nextclade")
+        .args(["run", "--input-dataset", ds, "--output-tsv", tsv_path, fasta_path])
+        .env("PATH", path_env)
+        .status()
+        .await
+        .context("running nextclade")?;
+    if !status.success() {
+        bail!("nextclade exited with {status}");
+    }
+
+    let tsv = std::fs::read_to_string(tsv_path)?;
+    let mut lines = tsv.lines();
+    let header: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
+    let idx_name = header.iter().position(|&h| h == "seqName").context("missing seqName column")?;
+    let idx_clade = header.iter().position(|&h| h == "clade").context("missing clade column")?;
+
+    let mut calls = Vec::new();
+    for line in lines {
+        let cols: Vec<&str> = line.split('\t').collect();
+        let Some(&acc) = cols.get(idx_name) else { continue };
+        let Some(&clade) = cols.get(idx_clade) else { continue };
+        if clade.is_empty() || clade == "unassigned" {
+            continue;
+        }
+        let parent = clade.split('.').next().filter(|p| *p != clade).map(str::to_string);
+        calls.push((
+            acc.to_string(),
+            clade.to_string(),
+            parent,
+            1.0,
+            "nextclade".to_string(),
+            ds.to_string(),
+        ));
+    }
+    let updated = corpus.set_classification(&calls)?;
+    println!("Classified {updated} / {} sequences.", rows.len());
+    Ok(())
+}
+
 fn do_coverage(args: &[String]) -> Result<()> {
     let path = db_path(args);
     if !std::path::Path::new(&path).exists() {
         bail!("no corpus at {path}. Run `sentinel ingest --pathogen prrsv-2 --gene ORF5 --limit 200` first.");
     }
-    let corpus = Corpus::open(&path)?;
+    let corpus = Corpus::open_read_only(&path)?;
     let rows = corpus.coverage()?;
     if rows.is_empty() {
         println!("Corpus exists but is empty.");
@@ -380,7 +455,7 @@ fn do_sample(args: &[String]) -> Result<()> {
     if !std::path::Path::new(&path).exists() {
         bail!("no corpus at {path}");
     }
-    let corpus = Corpus::open(&path)?;
+    let corpus = Corpus::open_read_only(&path)?;
     let n = flag(args, "--n").and_then(|v| v.parse().ok()).unwrap_or(8usize);
 
     println!("Accession prefixes");

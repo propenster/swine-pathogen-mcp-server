@@ -41,15 +41,48 @@ export interface DivergenceFinding {
   review_state: 'pending' | 'confirmed' | 'rejected' | 'artefact';
 }
 
+export interface RecordSummary {
+  accession: string;
+  strain_name: string | null;
+  collected: string | null;
+  date_precision: string | null;
+  country: string | null;
+  state: string | null;
+  host: string | null;
+  lineage: string | null;
+  lineage_support: number | null;
+  rflp: string | null;
+  length: number;
+  analysis_grade: boolean;
+}
+
+export interface SearchResponse {
+  records: RecordSummary[];
+  context: ResultContext;
+  truncated: boolean;
+}
+
+export interface TreeResult {
+  newick: string;
+  method: string;
+  model_used: string | null;
+  n_tips: number;
+  alignment_columns: number | null;
+  duration_ms: number;
+  warnings: string[];
+  context?: ResultContext;
+}
+
 export type StreamEvent =
+  | { type: 'status'; text: string }
   | { type: 'thinking'; text: string }
   | { type: 'token'; text: string }
   | { type: 'tool_start'; tool: string; summary: string }
-  | { type: 'tool_end'; tool: string; ms: number; ok: boolean }
+  | { type: 'tool_end'; tool: string; ms: number; ok: boolean; error?: string }
   | { type: 'job'; job_id: string; state: string; progress: number | null; eta_s: number | null }
-  | { type: 'result'; kind: 'aggregate' | 'search' | 'divergence'; payload: unknown }
+  | { type: 'result'; kind: 'aggregate' | 'search' | 'divergence' | 'tree' | 'coverage'; payload: unknown }
   | { type: 'error'; message: string }
-  | { type: 'done' };
+  | { type: 'done'; ms?: number };
 
 /** Severity banding for a divergence score. Thresholds live here so the UI and
  *  the review queue cannot drift apart. */

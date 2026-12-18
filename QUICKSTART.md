@@ -6,24 +6,18 @@ Be clear on this before you start, so nothing surprises you:
 
 | Part | State |
 |---|---|
-| Domain model — taxonomy, metadata normalisation, FASTA, QC, provenance | **Done**, 56 tests |
+| Domain model — taxonomy, metadata normalisation, FASTA, QC, provenance | **Done**, tested |
 | Query compiler — validated DSL → parameterised SQL | **Done**, tested |
-| Tool wrappers — MAFFT, IQ-TREE, FastTree, TreeTime, job queue, cache | **Done**, tested |
-| MCP server — 11 tools over stdio and HTTP | **Done**, runs |
-| API — SSE, Ollama client, MCP host | **Done**, runs |
-| Frontend — chat, thinking, tool traces, file upload, model picker | **Done**, runs |
-| Corpus ingest from NCBI | **Done**, runs |
-| DuckDB binding | **Done**, wired into all three corpus tools |
-| **Classification backends** (Nextclade / octoFLU wiring) | **Not written** |
+| Tool wrappers — MAFFT, IQ-TREE 2, FastTree, TreeTime, job queue, cache | **Done**, tested |
+| MCP server — 11 tools over stdio and HTTP (`align` & `build_tree` wired, 100-seq cap) | **Done**, runs |
+| API — SSE, Gemini 2.5 Flash + Ollama router, per-user daily rate limit, MCP host | **Done**, runs |
+| Frontend — SPMS sidebar, chat, tool traces, file upload, model picker, `.nwk` download | **Done**, runs |
+| Corpus ingest from NCBI (with `5xx` retry & JSON sanitization) | **Done**, runs |
+| DuckDB binding (read-write MCP + read-only CLI inspection) | **Done**, wired into all three corpus tools |
+| **PRRSV-1/2 ORF5 classification** (`sentinel classify` via Nextclade) | **Done**, runs |
+| **swIAV classification (octoFLU)**, `time_tree`, `ncbi_fetch`, `screen_divergence` | **Next** |
 
-So: the whole loop runs today. You can ingest real GenBank records, ask a
-question, watch the model pick a tool, and get real counts back with real
-confidence intervals.
-
-The one gap is **classification**: records land unclassified, so lineage
-questions return nothing while date, geography, host and QC questions work.
-`sentinel coverage` says so explicitly rather than letting you discover it from
-an empty chart.
+So: the whole loop runs today. You can ingest real GenBank records, classify PRRSV-1/2 ORF5 sequences with Nextclade, ask questions in plain English, run MAFFT alignments and FastTree phylogenies (with `.nwk` download), and get real counts back with 95% Wilson confidence intervals.
 
 ---
 
@@ -329,6 +323,10 @@ problem. Ollama is fine.
 **Shell 1 — the API:**
 
 ```bash
+export SENTINEL_DB=$PWD/corpus.duckdb
+# Optional: use Gemini 2.5 Flash (fast, sub-second) instead of local Ollama
+export GEMINI_API_KEY=...
+export SENTINEL_DAILY_LIMIT=20   # per-user daily cap (0 to disable locally)
 ./target/release/sentinel-api
 ```
 
@@ -338,8 +336,10 @@ Healthy output looks like this, and then it sits there:
 INFO sentinel_mcp: sentinel-mcp on stdio
 INFO sentinel_api: mcp server ready tools=11
 INFO sentinel_api: ollama reachable count=5
-INFO sentinel_api: sentinel-api listening addr=127.0.0.1:8080 model=qwen3:4b
+INFO sentinel_api: sentinel-api listening addr=127.0.0.1:8080 model=gemini-2.5-flash
 ```
+
+*(Without `GEMINI_API_KEY`, it defaults to local Ollama `qwen2.5:3b` — faster on CPU than `qwen3:4b` because it has no `<think>` scratchpad overhead.)*
 
 `tools=11` means the MCP handshake worked. `ollama reachable count=N` means
 Ollama answered and has N models. Leave this running.
@@ -530,17 +530,7 @@ header in `hooks.server.ts`.
 
 In order of what unblocks the most:
 
-1. **Nextclade wiring in `classify`** — the dataset exists for PRRSV-2 ORF5,
-   so this is the shortest path from "real counts" to "real lineages", and it
-   unlocks most of the questions people actually want to ask. Run Nextclade over
-   the corpus, write results back with `Corpus::set_classification`.
-2. **`sentinel classify`** — the backfill command that drives it.
-3. **Divergence screening** — the scoring in `docs/NOVELTY.md`, which needs
-   classification first because it scores against within-lineage distance
-   distributions.
-4. **octoFLU for swIAV** — larger job; see `docs/DESIGN-REVIEW.md` §B1–B3 for
-   why the European Nextclade dataset is not a substitute.
-
-Steps 1–3 give you a working PRRSV-2 surveillance tool. That is a complete,
-defensible product on its own, and `docs/DESIGN-REVIEW.md` §G argues for
-shipping it before touching influenza.
+1. **octoFLU for swIAV** — classify the ingested swIAV HA/NA records under the US Anderson nomenclature (see `docs/DESIGN-REVIEW.md` §B1–B3).
+2. **Divergence screening (`screen_divergence`)** — the scoring in `docs/NOVELTY.md`, now unblocked for PRRSV-2 because Nextclade lineages are populated.
+3. **`time_tree` & `ncbi_fetch` MCP wiring** — connect the existing TreeTime wrapper and live E-utilities client into `sentinel-mcp` and `plan.rs`.
+4. **Render / Cloudflare deployment** — ship the compressed `corpus.duckdb.zst` via R2 / GitHub Release with `CORPUS_URL` boot download and Cloudflare Access.

@@ -1,8 +1,8 @@
-<script lang="ts">
-  import { detect, isBinaryKind, ICON, type Detected } from '$lib/files';
-  import ModelPicker from './ModelPicker.svelte';
-  import { loadModel, saveModel } from '$lib/models';
+<script lang="ts" module>
+  import type { Detected } from '$lib/files';
 
+  // Exported from the module script: Svelte 5 does not allow exports from the
+  // instance script, and the page imports this type.
   export type Attachment = {
     name: string;
     bytes: number;
@@ -10,17 +10,25 @@
     /** Text content for text formats; a data URL for binary ones. */
     content: string;
   };
+</script>
 
-  let { onsubmit, busy, installedModels = [] }: {
+<script lang="ts">
+  import { detect, isBinaryKind, ICON } from '$lib/files';
+  import ModelPicker from './ModelPicker.svelte';
+  import { loadModel, saveModel } from '$lib/models';
+
+  let { onsubmit, onstop, busy, installedModels = [], defaultModel = null }: {
     onsubmit: (q: string, files: Attachment[], model: string) => void;
+    onstop?: () => void;
     busy: boolean;
     installedModels?: string[];
+    defaultModel?: string | null;
   } = $props();
 
   let draft = $state('');
   let files = $state<Attachment[]>([]);
   let dragging = $state(false);
-  let model = $state(loadModel());
+  let model = $state(loadModel(installedModels, defaultModel));
   let box: HTMLTextAreaElement;
 
   $effect(() => saveModel(model));
@@ -148,7 +156,11 @@
           <button class="attach-btn" onclick={pick} title="Attach any file"><span>📎</span></button>
           <ModelPicker bind:value={model} installed={installedModels} />
           <span class="composer-hint">Enter to send</span>
-          <button class="send-btn" onclick={submit} disabled={!canSend} aria-label="Send">↑</button>
+          {#if busy && onstop}
+            <button class="send-btn" onclick={onstop} aria-label="Stop" title="Stop this turn">■</button>
+          {:else}
+            <button class="send-btn" onclick={submit} disabled={!canSend} aria-label="Send">↑</button>
+          {/if}
         </div>
       </div>
     </div>

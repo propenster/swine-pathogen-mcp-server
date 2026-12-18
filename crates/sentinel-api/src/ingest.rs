@@ -167,11 +167,10 @@ impl Ingester {
             let res = self.http.get(url).send().await;
             match res {
                 Ok(r) if r.status().is_success() => return Ok(r.text().await?),
-                Ok(r) if r.status().as_u16() == 429 && attempt < 5 => {
-                    // NCBI answers 429 when the rate limit is exceeded. Back off
-                    // rather than hammering, or the IP gets blocked outright.
+                Ok(r) if (r.status().as_u16() == 429 || r.status().is_server_error()) && attempt < 5 => {
+                    // NCBI answers 429 when rate limited and 5xx on transient load.
                     let wait = Duration::from_secs(2u64.pow(attempt));
-                    tracing::warn!("NCBI rate limited, backing off {wait:?}");
+                    tracing::warn!("NCBI returned {}, backing off {wait:?}", r.status());
                     tokio::time::sleep(wait).await;
                 }
                 Ok(r) => bail!("NCBI returned {} for {url}", r.status()),
@@ -201,7 +200,8 @@ impl Ingester {
             url.push_str(&format!("&datetype=pdat&mindate={a}&maxdate={b}"));
         }
         let body = self.get(&url).await?;
-        let v: serde_json::Value = serde_json::from_str(&body).context("esearch JSON")?;
+        let clean: String = body.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+        let v: serde_json::Value = serde_json::from_str(&clean).context("esearch JSON")?;
         Ok(v["esearchresult"]["count"].as_str().unwrap_or("0").parse().unwrap_or(0))
     }
 
@@ -231,7 +231,8 @@ impl Ingester {
         }
 
         let body = self.get(&url).await?;
-        let v: serde_json::Value = serde_json::from_str(&body).context("esearch JSON")?;
+        let clean: String = body.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+        let v: serde_json::Value = serde_json::from_str(&clean).context("esearch JSON")?;
         let res = &v["esearchresult"];
         let count: usize = res["count"].as_str().unwrap_or("0").parse().unwrap_or(0);
         let web_env = res["webenv"].as_str().unwrap_or_default().to_string();

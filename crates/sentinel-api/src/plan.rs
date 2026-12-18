@@ -26,8 +26,12 @@ pub enum Intent {
     Distribution,
     /// Individual records.
     ListRecords,
-    /// Needs a tool chain this router does not cover (alignment, trees,
-    /// classification, divergence screening).
+    /// Align sequences with MAFFT.
+    Align,
+    /// Build a phylogenetic tree with FastTree or IQ-TREE.
+    BuildTree,
+    /// Needs a tool chain this router does not cover (classification,
+    /// divergence screening).
     Advanced,
     /// Not a question about this corpus at all.
     Unsupported,
@@ -58,7 +62,7 @@ pub fn schema() -> Value {
         "properties": {
             "intent": {
                 "type": "string",
-                "enum": ["coverage", "distribution", "list_records", "advanced", "unsupported"]
+                "enum": ["coverage", "distribution", "list_records", "align", "build_tree", "advanced", "unsupported"]
             },
             "pathogen": { "type": ["string", "null"], "enum": ["prrsv-1", "prrsv-2", "swiav", null] },
             "gene": { "type": ["string", "null"], "enum": ["ORF5", "HA", "NA", null] },
@@ -82,22 +86,38 @@ pub fn prompt(corpus_summary: &str) -> String {
         "You route questions about a swine pathogen sequence database. Reply with JSON only.\n\n\
          The database holds:\n{corpus_summary}\n\n\
          intent:\n\
-         - coverage      how much data there is, what is in the database, date ranges\n\
-         - distribution  counts or percentages broken down by state, year, quarter, lineage or host\n\
-         - list_records  specific sequences, accessions, strains\n\
-         - advanced      alignment, phylogenetic trees, classification, divergence screening\n\
-         - unsupported   anything else\n\n\
+         - coverage      what pathogens/genes are in the database, unfiltered 'how many <pathogen> do we have', date ranges\n\
+         - distribution  any 'how many' with a state/year/host filter, 'which year / state / lineage / sublineage', or counts/percentages broken down by state, year, quarter, lineage or host\n\
+         - list_records  'show me', 'list', 'find', 'get', specific sequences, accessions, strains\n\
+         - align         align sequences with MAFFT\n\
+         - build_tree    build a phylogenetic tree (FastTree or IQ-TREE)\n\
+         - advanced      classifying newly uploaded sequences, divergence screening\n\
+         - unsupported   anything NOT about swine pathogens or this sequence database (coding, trivia, general chat)\n\n\
          pathogen: prrsv-2 for PRRSV or PRRSV-2, prrsv-1 for PRRSV-1, swiav for \
          swine influenza / flu / IAV. Null if unclear.\n\
-         states: two-letter codes. Iowa is IA, Minnesota MN, North Carolina NC, Nebraska NE.\n\
+         states: ONLY two-letter codes explicitly named in the question (e.g. Iowa -> [\"IA\"], Minnesota -> [\"MN\"]). Leave [] if no specific state is named.\n\
          group_by: only when the question asks for a breakdown."
     )
 }
 
 impl Plan {
+    /// Picks a sensible default gene for the pathogen when the model omitted it.
+    fn resolved_gene(&self, fallback: &str) -> String {
+        if let Some(g) = &self.gene {
+            return g.clone();
+        }
+        match self.pathogen.as_deref() {
+            Some("swiav") => "HA".to_string(),
+            Some("prrsv-1" | "prrsv-2") => "ORF5".to_string(),
+            _ => fallback.to_string(),
+        }
+    }
+
     /// Maps the plan onto an MCP tool call. Returns `None` when the router
     /// cannot serve the intent, so the caller can say so rather than guessing.
     pub fn to_tool_call(&self, default_gene: &str) -> Option<(String, Value)> {
+        let pathogen = self.pathogen.clone().unwrap_or_else(|| "prrsv-2".into());
+        let gene = self.resolved_gene(default_gene);
         match self.intent {
             Intent::Coverage => Some((
                 "corpus_coverage".into(),
@@ -110,8 +130,8 @@ impl Plan {
                     self.group_by.clone()
                 };
                 let mut args = json!({
-                    "pathogen": self.pathogen.clone().unwrap_or_else(|| "prrsv-2".into()),
-                    "gene": self.gene.clone().unwrap_or_else(|| default_gene.to_string()),
+                    "pathogen": pathogen,
+                    "gene": gene,
                     "group_by": group.iter().take(2).collect::<Vec<_>>(),
                 });
                 self.apply_filters(&mut args);
@@ -119,13 +139,29 @@ impl Plan {
             }
             Intent::ListRecords => {
                 let mut args = json!({
-                    "pathogen": self.pathogen.clone().unwrap_or_else(|| "prrsv-2".into()),
-                    "gene": self.gene.clone().unwrap_or_else(|| default_gene.to_string()),
+                    "pathogen": pathogen,
+                    "gene": gene,
                     "limit": 25,
                 });
                 self.apply_filters(&mut args);
                 Some(("corpus_search".into(), args))
             }
+            Intent::Align => Some((
+                "align".into(),
+                json!({
+                    "pathogen": pathogen,
+                    "gene": gene,
+                    "accessions": [],
+                }),
+            )),
+            Intent::BuildTree => Some((
+                "build_tree".into(),
+                json!({
+                    "alignment_ref": "corpus",
+                    "method": "fast_tree",
+                    "n_sequences": 30,
+                }),
+            )),
             Intent::Advanced | Intent::Unsupported => None,
         }
     }
@@ -208,5 +244,12 @@ mod tests {
         let p = plan(json!({"intent": "list_records", "states": ["Iowa", "IA"]}));
         let (_, args) = p.to_tool_call("ORF5").unwrap();
         assert_eq!(args["states"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn swiav_defaults_to_ha_not_orf5() {
+        let p = plan(json!({"intent": "list_records", "pathogen": "swiav"}));
+        let (_, args) = p.to_tool_call("ORF5").unwrap();
+        assert_eq!(args["gene"], "HA");
     }
 }
