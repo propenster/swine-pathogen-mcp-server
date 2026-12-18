@@ -309,18 +309,27 @@ impl CorpusQuery {
         self.validate()?;
         let mut params = Vec::new();
         let where_sql = self.where_clause(&mut params);
-        let distinct = if self.deduplicate { "DISTINCT ON (sequence_hash) " } else { "" };
         params.push(Param::Int(self.limit as i64));
-        let sql = format!(
-            "SELECT {distinct}accession, strain_name, \
+        let cols = "accession, strain_name, \
              CAST(collected_lower AS VARCHAR) AS collected_lower, \
              CAST(collected_upper AS VARCHAR) AS collected_upper, \
              date_precision, country, admin1_code, host, classification_label, \
-             classification_parent, classification_support, rflp, length, analysis_grade \
-             FROM sequences WHERE {where_sql} \
-             ORDER BY sequence_hash, collected_lower DESC LIMIT ${}",
-            params.len()
-        );
+             classification_parent, classification_support, rflp, length, analysis_grade";
+        let sql = if self.deduplicate {
+            format!(
+                "SELECT {cols} FROM (\
+                 SELECT DISTINCT ON (sequence_hash) * FROM sequences \
+                 WHERE {where_sql} ORDER BY sequence_hash, collected_lower DESC NULLS LAST\
+                 ) AS d ORDER BY collected_lower DESC NULLS LAST LIMIT ${}",
+                params.len()
+            )
+        } else {
+            format!(
+                "SELECT {cols} FROM sequences WHERE {where_sql} \
+                 ORDER BY collected_lower DESC NULLS LAST LIMIT ${}",
+                params.len()
+            )
+        };
         Ok(CompiledQuery { sql, params, canonical: self.canonical() })
     }
 }

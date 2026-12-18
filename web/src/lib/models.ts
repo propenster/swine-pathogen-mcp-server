@@ -17,13 +17,13 @@ export interface ModelNote {
 }
 
 const NOTES: Record<string, ModelNote> = {
-  'gemini-2.5-flash-lite': {
-    label: 'Gemini 2.5 Flash-Lite',
+  'gemini-3.5-flash-lite': {
+    label: 'Gemini 3.5 Flash-Lite',
     speed: 'fast',
     note: 'Cloud · Gemini API. Sub-second, ultra-low cost (pennies per 1,000 queries).'
   },
-  'gemini-2.5-flash': {
-    label: 'Gemini 2.5 Flash',
+  'gemini-3.5-flash': {
+    label: 'Gemini 3.5 Flash',
     speed: 'fast',
     note: 'Cloud · Gemini API. High-accuracy routing & summaries in <1 s.'
   },

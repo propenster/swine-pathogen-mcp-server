@@ -372,26 +372,82 @@ impl Gemini {
         body
     }
 
+    async fn post_with_retry(&self, body: &Value) -> Result<Value> {
+        // Retry transient network/429/503 errors, and fall back to
+        // gemini-3.1-flash-lite if the primary model is overloaded.
+        // Always pass the API key via `x-goog-api-key` header (never in the URL)
+        // so reqwest error messages can never leak the key into logs or the UI.
+        let models = [self.model.as_str(), "gemini-3.1-flash-lite"];
+        let mut last_err = String::new();
+        for (mi, model) in models.iter().enumerate() {
+            if mi > 0 && *model == self.model {
+                continue;
+            }
+            let url = format!(
+                "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            );
+            for attempt in 1..=3u64 {
+                let res = match self
+                    .http
+                    .post(&url)
+                    .header("x-goog-api-key", &self.api_key)
+                    .json(body)
+                    .send()
+                    .await
+                {
+                    Ok(r) => r,
+                    Err(e) => {
+                        last_err = format!("Gemini request failed for {model}: {e}");
+                        if attempt < 3 {
+                            tokio::time::sleep(std::time::Duration::from_millis(800 * attempt)).await;
+                            continue;
+                        }
+                        break;
+                    }
+                };
+                let status = res.status();
+                if status.is_success() {
+                    return Ok(res.json().await?);
+                }
+                let text = res.text().await.unwrap_or_default();
+                last_err = format!("Gemini API error ({status}): {text}");
+                if (status.as_u16() == 503 || status.as_u16() == 429) && attempt < 3 {
+                    tokio::time::sleep(std::time::Duration::from_millis(800 * attempt)).await;
+                    continue;
+                }
+                break;
+            }
+        }
+        bail!("{last_err}")
+    }
+
     pub async fn structured(&self, messages: &[Message], schema: Value) -> Result<Value> {
-        let url = format!(
-            "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}",
-            self.model, self.api_key
-        );
         let gen_cfg = json!({
             "temperature": 0.1,
-            "maxOutputTokens": 256,
+            "maxOutputTokens": 512,
+            "thinkingConfig": { "thinkingBudget": 0 },
             "responseMimeType": "application/json",
             "responseSchema": to_gemini_schema(&schema),
         });
-        let res = self.http.post(&url).json(&self.build_request(messages, gen_cfg)).send().await?;
-        if !res.status().is_success() {
-            bail!("Gemini API error ({}): {}", res.status(), res.text().await.unwrap_or_default());
-        }
-        let v: Value = res.json().await?;
-        let text = v["candidates"][0]["content"]["parts"][0]["text"]
-            .as_str()
+        let v = self.post_with_retry(&self.build_request(messages, gen_cfg)).await?;
+        let text = v["candidates"][0]["content"]["parts"]
+            .as_array()
+            .and_then(|parts| {
+                parts.iter().rev().find_map(|p| {
+                    if p.get("thought").and_then(|t| t.as_bool()) == Some(true) {
+                        return None;
+                    }
+                    p.get("text").and_then(|t| t.as_str())
+                })
+            })
             .unwrap_or("{}");
-        serde_json::from_str(text)
+        tracing::info!(model = %self.model, raw = %text, "gemini structured response");
+        // Extract the JSON object even if wrapped in prose or ```json fences.
+        let slice = match (text.find('{'), text.rfind('}')) {
+            (Some(start), Some(end)) if start <= end => &text[start..=end],
+            _ => text,
+        };
+        serde_json::from_str(slice)
             .with_context(|| format!("Gemini did not return valid JSON: {text}"))
     }
 
@@ -400,23 +456,25 @@ impl Gemini {
         messages: &[Message],
         mut on: impl FnMut(&str),
     ) -> Result<String> {
-        let url = format!(
-            "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent?key={}",
-            self.model, self.api_key
-        );
         let gen_cfg = json!({
             "temperature": 0.3,
-            "maxOutputTokens": 400,
+            "maxOutputTokens": 512,
+            "thinkingConfig": { "thinkingBudget": 0 },
         });
-        let res = self.http.post(&url).json(&self.build_request(messages, gen_cfg)).send().await?;
-        if !res.status().is_success() {
-            bail!("Gemini API error ({}): {}", res.status(), res.text().await.unwrap_or_default());
-        }
-        let v: Value = res.json().await?;
-        let text = v["candidates"][0]["content"]["parts"][0]["text"]
-            .as_str()
+        let v = self.post_with_retry(&self.build_request(messages, gen_cfg)).await?;
+        let text = v["candidates"][0]["content"]["parts"]
+            .as_array()
+            .and_then(|parts| {
+                parts.iter().rev().find_map(|p| {
+                    if p.get("thought").and_then(|t| t.as_bool()) == Some(true) {
+                        return None;
+                    }
+                    p.get("text").and_then(|t| t.as_str())
+                })
+            })
             .unwrap_or("")
             .to_string();
+        tracing::info!(model = %self.model, chars = text.len(), "gemini narrate response");
         if !text.is_empty() {
             on(&text);
         }
