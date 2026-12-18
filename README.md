@@ -1,10 +1,13 @@
 # SPMS — Swine Pathogen MCP Server
 
-Genomic surveillance for US swine pathogens — **PRRSV-1/2** and **swine influenza A (swIAV)** — over a locally ingested GenBank corpus, exposed as an **MCP server** (`sentinel-mcp`) and a **conversational web console** (`sentinel-api` + SvelteKit).
+**An MCP server between you and 24+ years of PRRSV and Swine Influenza A Virus sequence data.**
 
-Rust MCP server + DuckDB corpus + SvelteKit frontend. Phylogenetics and classification via **MAFFT**, **FastTree**, **IQ-TREE 2**, **TreeTime**, and **Nextclade**, all behind a bounded job queue.
+SPMS lets you ask questions in plain English over a locally ingested GenBank corpus (~90,000 sequences across **PRRSV-1/2 ORF5** and **swIAV HA/NA**) and have an LLM automatically run validated database queries, compute 95% Wilson confidence intervals, align sequences with **MAFFT**, infer phylogenies with **FastTree / IQ-TREE 2**, and classify clades with **Nextclade**.
 
-The interface is one clean screen: a corpus strip and collapsible sidebar showing what the system holds, and a conversation. There are no dashboards and no tabs — tables, Wilson 95% confidence intervals, alignments, and downloadable Newick phylogenies appear inline next to the question that prompted them.
+- **What is MCP?** The **Model Context Protocol (MCP)** is an open standard that lets AI models discover and call real, structured tools instead of guessing from memory. Here, `sentinel-mcp` exposes 11 bioinformatics and surveillance tools over `stdio` and HTTP so the same server works both behind our web console and directly inside **Claude Desktop** or **Cursor**.
+- **Local or Hosted LLMs:** Run **100% locally and air-gapped** with **Ollama** (`qwen2.5:3b` / `qwen2.5:1.5b` — no data leaves your machine), or plug in a **hosted API** like **Google Gemini 2.5 Flash** (`GEMINI_API_KEY`) for sub-second responses with built-in per-user daily rate limits.
+
+The web console is one clean screen: a corpus strip and collapsible sidebar showing what the system holds, and a conversation. Tables, confidence intervals, alignments, and downloadable Newick trees appear inline next to the question that prompted them.
 
 > **Start with [`docs/DESIGN-REVIEW.md`](docs/DESIGN-REVIEW.md)** if you are coming from the v0.1 spec. It explains what changed and why, including three domain errors in the original that would have produced confidently wrong output.
 
