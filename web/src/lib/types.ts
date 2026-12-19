@@ -73,6 +73,23 @@ export interface TreeResult {
   context?: ResultContext;
 }
 
+export interface ClassifyCall {
+  id: string;
+  label: string | null;
+  parent_label: string | null;
+  support: number;
+  method: string;
+  unclassified_reason: string | null;
+  warnings?: string[];
+}
+
+export interface ClassifyResponse {
+  calls: ClassifyCall[];
+  scheme: string;
+  scheme_version: string;
+  warnings?: string[];
+}
+
 export type StreamEvent =
   | { type: 'status'; text: string }
   | { type: 'thinking'; text: string }
@@ -80,7 +97,7 @@ export type StreamEvent =
   | { type: 'tool_start'; tool: string; summary: string }
   | { type: 'tool_end'; tool: string; ms: number; ok: boolean; error?: string }
   | { type: 'job'; job_id: string; state: string; progress: number | null; eta_s: number | null }
-  | { type: 'result'; kind: 'aggregate' | 'search' | 'divergence' | 'tree' | 'coverage'; payload: unknown }
+  | { type: 'result'; kind: 'aggregate' | 'search' | 'divergence' | 'tree' | 'coverage' | 'classify'; payload: unknown }
   | { type: 'error'; message: string }
   | { type: 'done'; ms?: number };
 

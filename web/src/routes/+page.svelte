@@ -4,7 +4,7 @@
   import AggregateTable from '$lib/components/AggregateTable.svelte';
   import ResultContext from '$lib/components/ResultContext.svelte';
   import Composer, { type Attachment } from '$lib/components/Composer.svelte';
-  import type { StreamEvent, AggregateResponse, SearchResponse, TreeResult } from '$lib/types';
+  import type { StreamEvent, AggregateResponse, SearchResponse, TreeResult, ClassifyResponse } from '$lib/types';
 
   let { data } = $props();
 
@@ -237,6 +237,34 @@
                 </tbody>
               </table>
               <ResultContext ctx={sr.context} />
+            </div>
+          {:else if r.kind === 'classify'}
+            {@const cr = r.payload as ClassifyResponse}
+            <div class="card" style="margin-top:16px">
+              <div class="card-head">
+                <h2 class="card-title">Classification ({cr.calls.length} sequences · {cr.scheme})</h2>
+              </div>
+              <table class="data">
+                <thead>
+                  <tr><th>Sequence</th><th>Subtype / Clade</th><th class="num">Support</th><th>Method</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  {#each cr.calls as c}
+                    <tr>
+                      <td class="mono">{c.id}</td>
+                      <td class="mono">{c.label ?? 'unclassified'}</td>
+                      <td class="num">{c.label ? `${(c.support * 100).toFixed(1)}%` : '—'}</td>
+                      <td>{c.method}</td>
+                      <td>{c.unclassified_reason ?? '—'}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+              {#if cr.warnings?.length}
+                {#each cr.warnings as w}
+                  <div class="callout warn" style="margin-top:8px"><span class="ico">△</span><span>{w}</span></div>
+                {/each}
+              {/if}
             </div>
           {:else if r.kind === 'tree'}
             {@const tr = r.payload as TreeResult}

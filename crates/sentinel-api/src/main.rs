@@ -384,7 +384,7 @@ async fn run_turn(
     })).await;
 
     // ---- 2. Execute deterministically.
-    let Some((tool, args)) = plan.to_tool_call("ORF5") else {
+    let Some((tool, mut args)) = plan.to_tool_call("ORF5") else {
         let msg = match plan.intent {
             plan::Intent::Advanced =>
                 "That needs live sequence classification or divergence screening, which is not \
@@ -398,6 +398,40 @@ async fn run_turn(
         }
         return Ok(());
     };
+
+    // Attach uploaded FASTA text (or inline FASTA pasted in the prompt) to
+    // tools that accept `fasta` (classify, align).
+    if tool == "classify" || tool == "align" {
+        let mut combined: String = attachments
+            .iter()
+            .filter(|a| !a.fasta.trim().is_empty())
+            .map(|a| a.fasta.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        if combined.is_empty() {
+            if let Some(pos) = question.find('>') {
+                let candidate = question[pos..].trim();
+                if candidate.lines().count() >= 2 {
+                    combined = candidate.to_string();
+                }
+            }
+        }
+        if !combined.is_empty() {
+            args["fasta"] = json!(combined);
+        } else if tool == "classify" {
+            let q_low = question.to_ascii_lowercase();
+            let wants_corpus = q_low.contains("corpus") || q_low.contains("database") || q_low.contains(" db");
+            let has_accs = args["accessions"].as_array().is_some_and(|a| !a.is_empty());
+            if !wants_corpus && !has_accs {
+                let msg = "No sequences were provided. Attach a FASTA file (using 📎 or drag-and-drop) \
+                           or paste FASTA sequences (starting with `>id`) directly into your prompt so I can classify them.";
+                for word in msg.split_inclusive(' ') {
+                    let _ = tx.send(json!({"type": "token", "text": word})).await;
+                }
+                return Ok(());
+            }
+        }
+    }
 
     let t1 = std::time::Instant::now();
     let _ = tx.send(json!({
@@ -499,9 +533,9 @@ async fn run_turn(
 
     // ---- 3. Narrate. No tools, no schema, nothing to plan.
     let _ = tx.send(json!({"type": "status", "text": "Summarising result…"})).await;
-    let narrate_sys = if tool == "align" || tool == "build_tree" {
+    let narrate_sys = if tool == "align" || tool == "build_tree" || tool == "classify" {
         "Summarise the bioinformatics result from the JSON data below in two or three sentences. \
-         Include the exact sequence/tip count, column count or method, and any requested snippet. \
+         Include the exact sequence/tip count, subtype/clade/lineage calls with support, column count or method. \
          Do not mention tools or JSON."
     } else {
         "Answer the question from the data below in two or three sentences. \
@@ -634,6 +668,13 @@ fn describe(payload: &Value) -> String {
 }
 
 fn summarise(tool: &str, args: &Value) -> String {
+    if tool == "classify" {
+        let p = args["pathogen"].as_str().unwrap_or("prrsv-2");
+        let g = args["gene"].as_str().unwrap_or("ORF5");
+        let engine = if p == "swiav" { "blastn · octoFLU" } else { "nextclade" };
+        let src = if args.get("fasta").is_some() { "uploaded FASTA" } else { "corpus sample" };
+        return format!("{engine} · {p} {g} ({src})");
+    }
     if tool == "align" {
         let p = args["pathogen"].as_str().unwrap_or("prrsv-2");
         let g = args["gene"].as_str().unwrap_or("ORF5");
@@ -662,6 +703,7 @@ fn result_kind(tool: &str) -> Option<&'static str> {
         "corpus_search" => Some("search"),
         "screen_divergence" => Some("divergence"),
         "build_tree" => Some("tree"),
+        "classify" => Some("classify"),
         _ => None,
     }
 }

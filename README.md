@@ -20,17 +20,22 @@ The web console is one clean screen: a corpus strip and collapsible sidebar show
 
 Walkthroughs of SPMS querying the local GenBank corpus, computing counts with 95% Wilson confidence intervals, running live MAFFT alignments, and inferring FastTree phylogenies:
 
-### 1. Core Surveillance Queries, MAFFT Alignment & Phylogeny
+### 1. Live Subtype & Clade Classification (Unlabeled swIAV HA → H1N1 in ~2s via BLAST / octoFLU)
+![Live Subtype and Clade Classification](docs/demos/spms-demo-classify.gif)
+
+[Full-resolution video: `spms-demo-classify.mp4`](docs/demos/spms-demo-classify.mp4)
+
+### 2. Core Surveillance Queries, MAFFT Alignment & Phylogeny
 ![Core Surveillance Queries, MAFFT Alignment & Phylogeny](docs/demos/spms-demo-1.gif)
 
 [Full-resolution video: `spms-demo-1.mp4`](docs/demos/spms-demo-1.mp4)
 
-### 2. Corpus Coverage, Filtering & Aggregation
+### 3. Corpus Coverage, Filtering & Aggregation
 ![Corpus Coverage, Filtering & Aggregation](docs/demos/spms-demo-2.gif)
 
 [Full-resolution video: `spms-demo-2.mp4`](docs/demos/spms-demo-2.mp4)
 
-### 3. Multi-Pathogen Queries & End-to-End Tool Execution
+### 4. Multi-Pathogen Queries & End-to-End Tool Execution
 ![Multi-Pathogen Queries & End-to-End Tool Execution](docs/demos/spms-demo-3.gif)
 
 [Full-resolution video: `spms-demo-3.mp4`](docs/demos/spms-demo-3.mp4)
@@ -95,7 +100,7 @@ Eleven tools, split by kind of work rather than by pathogen:
 | `align` | Multiple sequence alignment via MAFFT (capped at 100 seqs). | **Wired (MAFFT + JobQueue)** |
 | `build_tree` | ML phylogeny via FastTree (seconds) or IQ-TREE 2 (minutes), downloadable `.nwk`. | **Wired (FastTree/IQ-TREE + JobQueue)** |
 | `job` | `status` / `result` / `cancel` / `list` for deferred compute jobs. | **Wired (JobQueue)** |
-| `classify` | Lineage/clade assignment (PRRSV-1/2 ORF5 via Nextclade CLI; swIAV via octoFLU). | **CLI backfill wired (`sentinel classify`); MCP stub** |
+| `classify` | Lineage/clade assignment (PRRSV-1/2 ORF5 via Nextclade; swIAV via USDA-ARS octoFLU BLAST). | **Wired (Nextclade + octoFLU BLAST)** |
 | `time_tree` | Time-scaled phylogeny & clock-rate estimation via TreeTime. | **Wrapper ready; MCP stub** |
 | `screen_divergence` | Ranked review candidates — see [`docs/NOVELTY.md`](docs/NOVELTY.md). | **Schema ready; MCP stub** |
 | `ncbi_fetch` | Live E-utilities fetch for records not yet in the corpus. | **Ingest engine ready; MCP stub** |

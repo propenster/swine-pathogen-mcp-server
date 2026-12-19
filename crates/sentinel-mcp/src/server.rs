@@ -322,10 +322,169 @@ impl SentinelServer {
             ));
         }
 
+        let records = if let Some(fasta) = &req.fasta {
+            sentinel_core::fasta::parse(fasta).map_err(|e| e.to_string())?
+        } else if let Some(corpus) = &self.corpus {
+            let rows = corpus
+                .fetch_sequences(
+                    &req.pathogen.to_ascii_lowercase(),
+                    &req.gene.to_ascii_uppercase(),
+                    &req.accessions,
+                    if req.accessions.is_empty() { 10 } else { req.accessions.len().min(100) },
+                )
+                .map_err(|e| e.to_string())?;
+            rows.into_iter()
+                .map(|(id, seq)| sentinel_core::fasta::FastaRecord { id, description: None, seq })
+                .collect()
+        } else {
+            // No FASTA and no corpus loaded (e.g. unit tests verifying scheme/warnings).
+            return Ok(Json(ClassifyResponse {
+                calls: vec![],
+                scheme: scheme.id().to_string(),
+                scheme_version: "no-input".into(),
+                warnings,
+            }));
+        };
+
+        if records.is_empty() {
+            return Ok(Json(ClassifyResponse {
+                calls: vec![],
+                scheme: scheme.id().to_string(),
+                scheme_version: "no-sequences".into(),
+                warnings,
+            }));
+        }
+        if records.len() > 100 {
+            return Err(format!("cohort has {} sequences; capped at 100 to bound compute", records.len()));
+        }
+
+        let workdir = std::path::PathBuf::from("/tmp/sentinel-jobs")
+            .join(format!("classify-{}", std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis()));
+        let _ = tokio::fs::create_dir_all(&workdir).await;
+        let query_fa = workdir.join("query.fasta");
+        let _ = tokio::fs::write(&query_fa, sentinel_core::fasta::write(&records)).await;
+
+        let p_low = req.pathogen.to_ascii_lowercase();
+        let (calls, scheme_version) = if p_low == "prrsv-2" || p_low == "prrsv-1" {
+            let ds = if p_low == "prrsv-2" { "data/refs/prrsv2_orf5" } else { "data/refs/prrsv1_orf5" };
+            let tsv_path = workdir.join("nextclade.tsv");
+            let status = tokio::process::Command::new("nextclade")
+                .args(["run", "--input-dataset", ds, "--output-tsv"])
+                .arg(&tsv_path)
+                .arg(&query_fa)
+                .status()
+                .await
+                .map_err(|e| format!("failed to run nextclade: {e}"))?;
+            if !status.success() {
+                return Err(format!("nextclade exited with {status}"));
+            }
+            let tsv = tokio::fs::read_to_string(&tsv_path).await.unwrap_or_default();
+            let mut lines = tsv.lines();
+            let header: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
+            let idx_name = header.iter().position(|&h| h == "seqName").unwrap_or(1);
+            let idx_clade = header.iter().position(|&h| h == "clade").unwrap_or(2);
+            let mut by_id = std::collections::HashMap::new();
+            for line in lines {
+                let cols: Vec<&str> = line.split('\t').collect();
+                if let (Some(&name), Some(&clade)) = (cols.get(idx_name), cols.get(idx_clade)) {
+                    by_id.insert(name.to_string(), clade.to_string());
+                }
+            }
+            let calls = records.iter().map(|r| {
+                match by_id.get(&r.id).filter(|c| !c.is_empty() && *c != "unassigned") {
+                    Some(clade) => ClassifyCall {
+                        id: r.id.clone(),
+                        label: Some(clade.clone()),
+                        parent_label: clade.split('.').next().filter(|p| *p != clade).map(str::to_string),
+                        support: 1.0,
+                        method: "nextclade".into(),
+                        unclassified_reason: None,
+                        warnings: vec![],
+                    },
+                    None => ClassifyCall {
+                        id: r.id.clone(),
+                        label: None,
+                        parent_label: None,
+                        support: 0.0,
+                        method: "nextclade".into(),
+                        unclassified_reason: Some("unassigned or failed Nextclade seed alignment".into()),
+                        warnings: vec![],
+                    },
+                }
+            }).collect();
+            (calls, ds.to_string())
+        } else {
+            // swIAV: BLAST against USDA-ARS octoFLU reference database.
+            let db = "data/refs/octoflu/octoflu_db";
+            let out = tokio::process::Command::new("blastn")
+                .args([
+                    "-query", &query_fa.display().to_string(),
+                    "-db", db,
+                    "-max_target_seqs", "1",
+                    "-outfmt", "6 qseqid sseqid pident length",
+                ])
+                .output()
+                .await
+                .map_err(|e| format!("failed to run blastn: {e}"))?;
+            if !out.status.success() {
+                return Err(format!("blastn failed: {}", String::from_utf8_lossy(&out.stderr)));
+            }
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            let mut hits = std::collections::HashMap::<String, (String, f64)>::new();
+            for line in stdout.lines() {
+                let cols: Vec<&str> = line.split('\t').collect();
+                if cols.len() >= 3 {
+                    let qid = cols[0].to_string();
+                    let sid = cols[1].to_string();
+                    let pident: f64 = cols[2].parse().unwrap_or(0.0);
+                    hits.entry(qid).or_insert((sid, pident));
+                }
+            }
+            let calls = records.iter().map(|r| {
+                match hits.get(&r.id) {
+                    Some((sid, pident)) if *pident >= 75.0 => {
+                        // octoFLU header: US_clade|Global_clade||Strain|Subtype|Segment|Region|
+                        let parts: Vec<&str> = sid.split('|').collect();
+                        let us_clade = parts.first().copied().unwrap_or("");
+                        let global_clade = parts.get(1).copied().unwrap_or("");
+                        let subtype = parts.get(4).copied().unwrap_or("");
+                        let seg = parts.get(5).copied().unwrap_or("");
+                        let label = if !global_clade.is_empty() && !us_clade.is_empty() && us_clade != global_clade && us_clade != "INTL" {
+                            format!("{subtype} ({seg}) · {global_clade} / {us_clade}")
+                        } else if !global_clade.is_empty() {
+                            format!("{subtype} ({seg}) · {global_clade}")
+                        } else {
+                            format!("{subtype} ({seg})")
+                        };
+                        ClassifyCall {
+                            id: r.id.clone(),
+                            label: Some(label),
+                            parent_label: (!subtype.is_empty()).then(|| subtype.to_string()),
+                            support: (*pident / 100.0).clamp(0.0, 1.0),
+                            method: "blastn-octoflu".into(),
+                            unclassified_reason: None,
+                            warnings: vec![],
+                        }
+                    }
+                    _ => ClassifyCall {
+                        id: r.id.clone(),
+                        label: None,
+                        parent_label: None,
+                        support: 0.0,
+                        method: "blastn-octoflu".into(),
+                        unclassified_reason: Some("no swIAV reference hit >= 75% identity".into()),
+                        warnings: vec![],
+                    },
+                }
+            }).collect();
+            (calls, "octoflu-blastn".to_string())
+        };
+
         Ok(Json(ClassifyResponse {
-            calls: vec![],
+            calls,
             scheme: scheme.id().to_string(),
-            scheme_version: "pending-dataset-load".into(),
+            scheme_version,
             warnings,
         }))
     }
