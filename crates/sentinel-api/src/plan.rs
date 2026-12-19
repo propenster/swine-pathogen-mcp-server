@@ -30,8 +30,9 @@ pub enum Intent {
     Align,
     /// Build a phylogenetic tree with FastTree or IQ-TREE.
     BuildTree,
-    /// Needs a tool chain this router does not cover (classification,
-    /// divergence screening).
+    /// Classify uploaded or corpus sequences (Nextclade for PRRSV, BLAST/octoFLU for swIAV).
+    Classify,
+    /// Needs a tool chain this router does not cover (divergence screening).
     Advanced,
     /// Not a question about this corpus at all.
     Unsupported,
@@ -62,7 +63,7 @@ pub fn schema() -> Value {
         "properties": {
             "intent": {
                 "type": "string",
-                "enum": ["coverage", "distribution", "list_records", "align", "build_tree", "advanced", "unsupported"]
+                "enum": ["coverage", "distribution", "list_records", "align", "build_tree", "classify", "advanced", "unsupported"]
             },
             "pathogen": { "type": ["string", "null"], "enum": ["prrsv-1", "prrsv-2", "swiav", null] },
             "gene": { "type": ["string", "null"], "enum": ["ORF5", "HA", "NA", null] },
@@ -91,7 +92,8 @@ pub fn prompt(corpus_summary: &str) -> String {
          - list_records  'show me', 'list', 'find', 'get', specific sequences, accessions, strains\n\
          - align         align sequences with MAFFT\n\
          - build_tree    build a phylogenetic tree (FastTree or IQ-TREE)\n\
-         - advanced      classifying newly uploaded sequences, divergence screening\n\
+         - classify      identify subtype, clade, or lineage of attached/uploaded sequences or corpus sequences\n\
+         - advanced      divergence screening\n\
          - unsupported   anything NOT about swine pathogens or this sequence database (coding, trivia, general chat)\n\n\
          pathogen: prrsv-2 for PRRSV or PRRSV-2, prrsv-1 for PRRSV-1, swiav for \
          swine influenza / flu / IAV. Null if unclear.\n\
@@ -160,6 +162,15 @@ impl Plan {
                     "alignment_ref": "corpus",
                     "method": "fast_tree",
                     "n_sequences": 30,
+                }),
+            )),
+            Intent::Classify => Some((
+                "classify".into(),
+                json!({
+                    "pathogen": pathogen,
+                    "gene": gene,
+                    "accessions": [],
+                    "country": "USA",
                 }),
             )),
             Intent::Advanced | Intent::Unsupported => None,

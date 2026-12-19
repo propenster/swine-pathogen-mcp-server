@@ -44,6 +44,7 @@
           <div class="sidebar-cap">Counts & 95% Wilson CIs</div>
           <div class="sidebar-cap">MAFFT sequence alignment</div>
           <div class="sidebar-cap">FastTree / IQ-TREE 2</div>
+          <div class="sidebar-cap">Nextclade &amp; octoFLU (BLAST)</div>
         </div>
       {/if}
     </aside>
