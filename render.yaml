@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: swine-pathogen-mcp-server
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile.render
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORPUS_URL
+        sync: false
+      - key: SENTINEL_MODEL
+        value: gemini-3.5-flash-lite
+      - key: SENTINEL_DAILY_LIMIT
+        value: "20"
+      - key: SENTINEL_AUTH_MODE
+        value: open
+      - key: SENTINEL_MAX_HEAVY_JOBS
+        value: "1"
+      - key: RUST_LOG
+        value: sentinel=info

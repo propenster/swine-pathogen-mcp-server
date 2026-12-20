@@ -1,0 +1,65 @@
+# Single-container Render deployment:
+#   - SvelteKit frontend on 0.0.0.0:$PORT
+#   - sentinel-api + sentinel-mcp internally on 127.0.0.1:8080
+#   - MAFFT, FastTree, Nextclade, BLAST+ (octoFLU) + reference datasets baked in
+#   - corpus.duckdb.zst downloaded at boot from CORPUS_URL (Cloudflare R2)
+
+# ---------- 1. Build Rust binaries ----------
+FROM rust:slim AS rust-build
+WORKDIR /src
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      pkg-config libssl-dev build-essential cmake \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY Cargo.toml Cargo.lock ./
+COPY crates crates
+RUN cargo build --release --bin sentinel-mcp --bin sentinel-api
+
+# ---------- 2. Build SvelteKit frontend ----------
+FROM node:22-bookworm-slim AS web-build
+WORKDIR /web
+COPY web/package.json web/package-lock.json* ./
+RUN npm ci
+COPY web ./
+RUN npm run build && npm prune --omit=dev
+
+# ---------- 3. Runtime ----------
+FROM node:22-bookworm-slim
+WORKDIR /app
+
+ARG NEXTCLADE_VERSION=3.12.0
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl zstd mafft fasttree ncbi-blast+ \
+    && curl -fsSL -o /usr/local/bin/nextclade \
+         "https://github.com/nextstrain/nextclade/releases/download/${NEXTCLADE_VERSION}/nextclade-x86_64-unknown-linux-gnu" \
+    && chmod +x /usr/local/bin/nextclade \
+    && ln -sf /usr/bin/fasttree /usr/local/bin/FastTree \
+    && rm -rf /var/lib/apt/lists/*
+
+# Bake Nextclade PRRSV-1/2 datasets and USDA-ARS octoFLU BLAST database (~10 MB total).
+RUN mkdir -p /app/data/refs/prrsv2_orf5 /app/data/refs/prrsv1_orf5 /app/data/refs/octoflu \
+    && nextclade dataset get --name community/isuvdl/mazeller/prrsv2/orf5/yimim2023 --output-dir /app/data/refs/prrsv2_orf5 \
+    && nextclade dataset get --name community/isuvdl/mazeller/prrsv1/orf5/yimim2025 --output-dir /app/data/refs/prrsv1_orf5 \
+    && curl -fsSL "https://raw.githubusercontent.com/flu-crew/octoFLU/master/reference_data/reference.fa" \
+         -o /app/data/refs/octoflu/reference.fa \
+    && makeblastdb -in /app/data/refs/octoflu/reference.fa -dbtype nucl -out /app/data/refs/octoflu/octoflu_db >/dev/null \
+    && rm -f /app/data/refs/octoflu/reference.fa
+
+COPY --from=rust-build /src/target/release/sentinel-mcp /usr/local/bin/sentinel-mcp
+COPY --from=rust-build /src/target/release/sentinel-api /usr/local/bin/sentinel-api
+COPY --from=web-build  /web/build        /app/web/build
+COPY --from=web-build  /web/node_modules /app/web/node_modules
+COPY --from=web-build  /web/package.json /app/web/package.json
+COPY deploy/render-entrypoint.sh /usr/local/bin/render-entrypoint.sh
+RUN chmod +x /usr/local/bin/render-entrypoint.sh
+
+ENV NODE_ENV=production
+ENV SENTINEL_AUTH_MODE=open
+ENV SENTINEL_MODEL=gemini-3.5-flash-lite
+ENV SENTINEL_DAILY_LIMIT=20
+ENV SENTINEL_MAX_HEAVY_JOBS=1
+
+EXPOSE 3000
+CMD ["/usr/local/bin/render-entrypoint.sh"]

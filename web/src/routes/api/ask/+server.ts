@@ -37,14 +37,20 @@ export const POST: RequestHandler = async ({ request, fetch, locals }) => {
     return new Response('attached sequences exceed 8 MB; ingest them instead', { status: 413 });
   }
 
+  const clientIp =
+    request.headers.get('cf-connecting-ip') ??
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'anonymous';
+  const userKey = locals.user?.email ?? clientIp;
+
   let upstream: Response;
   try {
     upstream = await fetch(`${api}/v1/ask`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        // Identity comes from the edge (Cloudflare Access), not from the client.
-        'x-sentinel-user': locals.user?.email ?? 'anonymous'
+        // Identity comes from the edge (Cloudflare Access) or visitor IP in open demo mode.
+        'x-sentinel-user': userKey
       },
       body: JSON.stringify({
         question: body.question,
