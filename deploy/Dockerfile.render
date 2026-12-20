@@ -14,6 +14,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY Cargo.toml Cargo.lock ./
 COPY crates crates
+# Bound parallelism and disable LTO in the Docker build so compiling
+# libduckdb-sys + arrow stays well under Render's 8 GB build RAM limit.
+ENV CARGO_BUILD_JOBS=2
+ENV CARGO_PROFILE_RELEASE_LTO=false
+ENV CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
 RUN cargo build --release --bin sentinel-mcp --bin sentinel-api
 
 # ---------- 2. Build SvelteKit frontend ----------
