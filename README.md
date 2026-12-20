@@ -1,9 +1,12 @@
 # SPMS — Swine Pathogen MCP Server
 
 [![CI](https://github.com/propenster/swine-pathogen-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/propenster/swine-pathogen-mcp-server/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/github/1502043622.svg)](https://doi.org/10.5281/zenodo.25438356)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 **An MCP server between you and 24+ years of PRRSV and Swine Influenza A Virus sequence data.**
+
+**Live Demo:** [swine-pathogen-mcp-server.onrender.com](https://swine-pathogen-mcp-server.onrender.com/)
 
 SPMS lets you ask questions in plain English over a locally ingested GenBank corpus (~90,000 sequences across **PRRSV-1/2 ORF5** and **swIAV HA/NA**) and have an LLM automatically run validated database queries, compute 95% Wilson confidence intervals, align sequences with **MAFFT**, infer phylogenies with **FastTree / IQ-TREE 2**, and classify clades with **Nextclade**.
 
@@ -173,6 +176,22 @@ Default production configuration uses **Gemini 2.5 Flash** (`GEMINI_API_KEY`) wi
 ## Status
 
 Working alpha. The DuckDB corpus (tested with ~90,000 GenBank records across PRRSV-1/2 ORF5 and swIAV HA/NA), NCBI E-utilities ingester, Nextclade PRRSV-1/2 lineage classifier, validated query DSL with Wilson 95% CIs, MAFFT alignment, FastTree/IQ-TREE 2 phylogeny inference with `.nwk` download, Gemini 2.5 Flash + Ollama routing, per-user rate limiting, and SvelteKit web console are implemented and running end-to-end. Remaining work: wiring `time_tree`, `ncbi_fetch`, `screen_divergence`, and octoFLU swIAV classification.
+
+## Citation
+
+If you use SPMS in your research or surveillance workflow, please cite it via Zenodo:
+
+```bibtex
+@software{olabiyi_spms_2026,
+  author       = {Olabiyi, Faith Emmanuel},
+  title        = {SPMS: Swine Pathogen MCP Server},
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v0.1.0},
+  doi          = {10.5281/zenodo.25438356},
+  url          = {https://doi.org/10.5281/zenodo.25438356}
+}
+```
 
 ## Licence
 
