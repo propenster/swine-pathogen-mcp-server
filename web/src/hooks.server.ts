@@ -25,6 +25,9 @@ export const handle: Handle = async ({ event, resolve }) => {
     const claims = await verifyAccessJwt(assertion, env.CF_ACCESS_AUD!, env.CF_ACCESS_TEAM!);
     if (!claims) return new Response('invalid access token', { status: 401 });
     event.locals.user = { email: claims.email, sub: claims.sub };
+  } else if (env.SENTINEL_AUTH_MODE === 'open') {
+    // Public demo mode: rate-limited per visitor IP in /api/ask.
+    event.locals.user = undefined;
   } else {
     // Local development only. Refuses to start in production so that a missing
     // environment variable cannot silently ship an open instance.

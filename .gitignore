@@ -1,6 +1,8 @@
 /target
 *.duckdb
 *.duckdb.wal
+*.duckdb.zst
+*.duckdb.gz
 /data/snapshots
 /data/refs/*/
 /cache
