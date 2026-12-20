@@ -150,7 +150,7 @@
   <div class="thread">
     {#if turns.length === 0}
       <div class="empty">
-        <h1>Ask about 35 years of swine pathogen sequence data</h1>
+        <h1>Ask about 24+ years of swine pathogen sequence data</h1>
         <p>
           Trends and distributions come from the local corpus. Alignments, trees and
           classification run on demand. Attach sequences, trees, alignments or tables.
