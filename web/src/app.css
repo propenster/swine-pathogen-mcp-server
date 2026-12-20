@@ -675,3 +675,42 @@ body {
   font-size: 16px;
   font-weight: 600;
 }
+
+/* Sidebar maintainer footer */
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.maintainer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  text-decoration: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  width: 100%;
+}
+
+.sidebar.collapsed .maintainer-link {
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.maintainer-link:hover {
+  color: var(--ink);
+  background: var(--surface-2, rgba(128, 128, 128, 0.1));
+}
+
+.maintainer-link strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.gh-icon {
+  flex-shrink: 0;
+}

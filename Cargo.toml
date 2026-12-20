@@ -13,7 +13,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
-repository = "https://github.com/YOURNAME/swine-sentinel"
+repository = "https://github.com/propenster/swine-pathogen-mcp-server"
 
 [workspace.dependencies]
 anyhow = "1"

@@ -361,10 +361,12 @@ async fn run_turn(
     let t0 = std::time::Instant::now();
 
     let summary = corpus_summary(&app).await;
+    let today = chrono::Utc::now().date_naive();
+    let today_str = today.format("%Y-%m-%d").to_string();
     let messages = vec![
         llm::Message {
             role: "system".into(),
-            content: plan::prompt(&summary),
+            content: plan::prompt(&summary, &today_str),
             thinking: None, tool_calls: None, tool_name: None,
         },
         llm::Message {
@@ -375,8 +377,9 @@ async fn run_turn(
     ];
 
     let raw = client.structured(&messages, plan::schema()).await?;
-    let plan: plan::Plan = serde_json::from_value(raw.clone())
+    let mut plan: plan::Plan = serde_json::from_value(raw.clone())
         .map_err(|e| anyhow::anyhow!("could not read the routing result ({e}): {raw}"))?;
+    plan.normalize(&question, today);
 
     let _ = tx.send(json!({
         "type": "tool_end", "tool": "route",
@@ -534,14 +537,21 @@ async fn run_turn(
     // ---- 3. Narrate. No tools, no schema, nothing to plan.
     let _ = tx.send(json!({"type": "status", "text": "Summarising result…"})).await;
     let narrate_sys = if tool == "align" || tool == "build_tree" || tool == "classify" {
-        "Summarise the bioinformatics result from the JSON data below in two or three sentences. \
-         Include the exact sequence/tip count, subtype/clade/lineage calls with support, column count or method. \
-         Do not mention tools or JSON."
+        format!(
+            "Today's date is {today_str}. Summarise the bioinformatics result from the JSON data below in two or three sentences. \
+             Include the exact sequence/tip count, subtype/clade/lineage calls with support, column count or method. \
+             Do not mention tools or JSON."
+        )
     } else {
-        "Answer the question from the data below in two or three sentences. \
-         Use the exact numbers given. If n is zero say the corpus holds no matching \
-         records — never that the pathogen is absent. If a caveat is present, \
-         mention it. Do not mention tools or JSON."
+        format!(
+            "Today's date is {today_str}. Answer the question from the data below in two to four sentences. \
+             Use the exact numbers given. When comparing years or quarters, explicitly compare \
+             each lineage's counts and percentages across periods and state which ones increased or declined; \
+             if one requested period (e.g. the current year) has no rows, state clearly that the corpus holds no records for that period yet, \
+             and still report the leading lineages and counts from the period that is present. \
+             If n is zero say the corpus holds no matching records — never that the pathogen is absent. \
+             If a caveat is present, mention it. Do not mention tools or JSON."
+        )
     };
     // Trim very large record/row lists before passing to the narrator —
     // the full payload was already sent to the UI via the `result` event.
@@ -552,15 +562,15 @@ async fn run_turn(
         }
     }
     if let Some(rows) = narrate_payload.get_mut("rows").and_then(|v| v.as_array_mut()) {
-        if rows.len() > 12 {
-            rows.truncate(12);
+        if rows.len() > 30 {
+            rows.truncate(30);
         }
     }
 
     let narrate = vec![
         llm::Message {
             role: "system".into(),
-            content: narrate_sys.into(),
+            content: narrate_sys,
             thinking: None, tool_calls: None, tool_name: None,
         },
         llm::Message {
