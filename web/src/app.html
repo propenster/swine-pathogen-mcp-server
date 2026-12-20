@@ -13,6 +13,14 @@
         document.documentElement.dataset.theme = 'dark';
     } catch {}
   </script>
+  <!-- Google Tag (GTM-PJ6TXZ9W) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PJ6TXZ9W"></script>
+  <script nonce="%sveltekit.nonce%">
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+  </script>
   %sveltekit.head%
 </head>
 <body data-sveltekit-preload-data="hover">
