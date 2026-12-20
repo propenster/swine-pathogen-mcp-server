@@ -1,0 +1,25 @@
+# SPMS — Swine Pathogen MCP Server
+
+> An open-source Model Context Protocol (MCP) server and web workbench connecting LLMs to 24+ years (89,813 public GenBank records) of PRRSV and Swine Influenza A Virus (swIAV) sequence data.
+
+- Live Web App: https://swine-pathogen-mcp-server.onrender.com/
+- Source Code & Documentation: https://github.com/propenster/swine-pathogen-mcp-server
+
+## Corpus Coverage
+- **PRRSV-1 (ORF5):** ~500 public records (classified with Nextclade)
+- **PRRSV-2 (ORF5):** ~30,629 public records (classified with Nextclade Yim-im 2023 lineage nomenclature)
+- **Swine Influenza A Virus (swIAV HA):** ~30,358 public records
+- **Swine Influenza A Virus (swIAV NA):** ~28,326 public records
+- **Backend Store:** DuckDB (fast local analytical SQL queries with deduplication and QC filtering)
+
+## Capabilities & MCP Tools
+1. **Corpus Coverage & Search:** Filter sequences by pathogen, gene, US state, country, lineage/clade, and collection date window.
+2. **Surveillance Counts & 95% Wilson CIs:** Compute lineage/state/year counts and proportions with 95% Wilson score confidence intervals.
+3. **Multiple Sequence Alignment (MAFFT):** Align up to 100 selected or uploaded sequences on demand.
+4. **Phylogenetic Tree Inference (FastTree / IQ-TREE 2):** Build maximum-likelihood trees and export downloadable Newick (`.nwk`) files.
+5. **Sequence Classification (Nextclade & octoFLU BLAST):** Classify unlabeled pasted or uploaded FASTA sequences for PRRSV-1/2 ORF5 and swIAV HA/NA.
+
+## Architecture
+- **Rust MCP Server (`sentinel-mcp`):** Exposes bioinformatics and corpus tools over stdio using the Model Context Protocol (`rmcp`).
+- **Rust API Gateway (`sentinel-api`):** Connects local Ollama models or hosted Gemini models to `sentinel-mcp` with structured planning and tool execution traces.
+- **SvelteKit Web UI (`web/`):** Interactive chat interface supporting FASTA uploads, result tables, confidence interval bars, classification cards, and `.nwk` downloads.
