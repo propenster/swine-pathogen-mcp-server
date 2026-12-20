@@ -182,8 +182,8 @@ Working alpha. The DuckDB corpus (tested with ~90,000 GenBank records across PRR
 If you use SPMS in your research or surveillance workflow, please cite it via Zenodo:
 
 ```bibtex
-@software{olabiyi_spms_2026,
-  author       = {Olabiyi, Faith Emmanuel},
+@software{Olusegun_spms_2026,
+  author       = {Olusegun, Faith Emmanuel},
   title        = {SPMS: Swine Pathogen MCP Server},
   year         = 2026,
   publisher    = {Zenodo},
