@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://swine-pathogen-mcp-server.onrender.com/sitemap.xml
+Sitemap: https://spms.propenster.me/sitemap.xml

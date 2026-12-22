@@ -2,7 +2,7 @@
 
 > An open-source Model Context Protocol (MCP) server and web workbench connecting LLMs to 24+ years (89,813 public GenBank records) of PRRSV and Swine Influenza A Virus (swIAV) sequence data.
 
-- Live Web App: https://swine-pathogen-mcp-server.onrender.com/
+- Live Web App: https://spms.propenster.me/
 - Source Code & Documentation: https://github.com/propenster/swine-pathogen-mcp-server
 
 ## Corpus Coverage
