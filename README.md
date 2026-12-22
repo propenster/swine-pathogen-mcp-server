@@ -3,6 +3,7 @@
 [![CI](https://github.com/propenster/swine-pathogen-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/propenster/swine-pathogen-mcp-server/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/github/1502043622.svg)](https://doi.org/10.5281/zenodo.25438356)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![M8ven Score](https://m8ven.ai/badge/mcp/propenster/swine-pathogen-mcp-server)](https://m8ven.ai/mcp/propenster/swine-pathogen-mcp-server?s=readme)
 
 **An MCP server between you and 24+ years of PRRSV and Swine Influenza A Virus sequence data.**
 
