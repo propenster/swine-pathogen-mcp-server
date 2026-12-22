@@ -78,7 +78,13 @@ impl SentinelServer {
                        metadata completeness and when it was last synced, per pathogen and gene. \
                        Call this FIRST for any question about trends, geography or 'what is new'. \
                        An empty or thin result here means the data was never ingested, which is \
-                       not the same as the virus being absent — never report one as the other."
+                       not the same as the virus being absent — never report one as the other.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn corpus_coverage(
         &self,
@@ -138,7 +144,13 @@ impl SentinelServer {
                        corpus. Use for 'which sequences', 'list the accessions', or to assemble \
                        a cohort to align or build a tree from. For counts, proportions or trends \
                        use corpus_aggregate instead — do not fetch records and count them \
-                       yourself."
+                       yourself.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn corpus_search(
         &self,
@@ -206,7 +218,13 @@ impl SentinelServer {
                        period-over-period comparison — for a comparison, group by quarter or \
                        year rather than making two calls. Proportions come with 95% confidence \
                        intervals; quote the interval whenever n is small, and never describe a \
-                       proportion from a handful of sequences as a prevalence."
+                       proportion from a handful of sequences as a prevalence.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn corpus_aggregate(
         &self,
@@ -287,7 +305,13 @@ impl SentinelServer {
                        submitted sequences. Always pass `country`: US and European swine IAV use \
                        different nomenclatures and the wrong one produces a confident wrong \
                        answer. Sequences failing QC come back unclassified with a reason rather \
-                       than a guessed label. Report the label with its support value, never alone."
+                       than a guessed label. Report the label with its support value, never alone.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn classify(
         &self,
@@ -494,7 +518,13 @@ impl SentinelServer {
         description = "Align sequences with MAFFT. Modes: add_to_reference (default; adds to a \
                        frozen curated alignment so column coordinates stay comparable between \
                        runs), auto, accurate (L-INS-i, small cohorts only). Returns a job id for \
-                       anything non-trivial."
+                       anything non-trivial.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn align(
         &self,
@@ -579,7 +609,13 @@ impl SentinelServer {
                        anything interactive; method='iq_tree' adds model selection and ultrafast \
                        bootstrap and takes minutes — use it only when branch support is needed or \
                        a report is being produced. Returns a job id with a time estimate; tell \
-                       the user the estimate before they wait."
+                       the user the estimate before they wait.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn build_tree(
         &self,
@@ -696,7 +732,13 @@ impl SentinelServer {
                        tips whose divergence contradicts their collection date. Those tips are \
                        usually metadata errors, so they are reported rather than dropped. If the \
                        clock r-squared is weak the dates are not usable — say so instead of \
-                       quoting them."
+                       quoting them.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn time_tree(
         &self,
@@ -720,7 +762,13 @@ impl SentinelServer {
                        and partial coverage all produce them, and the response lists those \
                        alternatives per finding. Never describe a hit as a novel variant, a new \
                        lineage, or a zoonotic or pandemic risk — that claim requires laboratory \
-                       confirmation this system cannot provide."
+                       confirmation this system cannot provide.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn screen_divergence(
         &self,
@@ -758,7 +806,13 @@ impl SentinelServer {
                        distributions: those come from corpus_aggregate. If a fetched record is \
                        worth keeping, it is staged for the next ingest rather than silently \
                        joining the corpus, because an answer's corpus version has to mean \
-                       something."
+                       something.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = true
+        )
     )]
     pub async fn ncbi_fetch(
         &self,
@@ -794,7 +848,13 @@ impl SentinelServer {
                        read-only by name; anything written to the output directory is captured. \
                        No network. Prefer a purpose-built tool where one exists — corpus_aggregate \
                        is faster and reproducible, and re-implementing it in Python loses the \
-                       canonical query string that makes an answer checkable."
+                       canonical query string that makes an answer checkable.",
+        annotations(
+            read_only_hint = true,
+            destructive_hint = false,
+            idempotent_hint = false,
+            open_world_hint = false
+        )
     )]
     pub async fn run_python(
         &self,
@@ -824,7 +884,13 @@ impl SentinelServer {
         name = "job",
         description = "Manage deferred work. action: 'status' (one job), 'result' (fetch output \
                        of a finished job), 'cancel', or 'list'. Poll at most every few seconds \
-                       and prefer telling the user the estimate over waiting."
+                       and prefer telling the user the estimate over waiting.",
+        annotations(
+            read_only_hint = false,
+            destructive_hint = false,
+            idempotent_hint = true,
+            open_world_hint = false
+        )
     )]
     pub async fn job(
         &self,
@@ -949,6 +1015,20 @@ mod tests {
             deduplicate: true,
             imprecise_dates: ImpreciseDates::Exclude,
             limit: 10,
+        }
+    }
+
+    #[test]
+    fn every_tool_declares_all_four_mcp_annotations() {
+        for tool in SentinelServer::tool_router().list_all() {
+            let ann = tool
+                .annotations
+                .as_ref()
+                .unwrap_or_else(|| panic!("tool {} missing annotations", tool.name));
+            assert!(ann.read_only_hint.is_some(), "{} missing read_only_hint", tool.name);
+            assert!(ann.destructive_hint.is_some(), "{} missing destructive_hint", tool.name);
+            assert!(ann.idempotent_hint.is_some(), "{} missing idempotent_hint", tool.name);
+            assert!(ann.open_world_hint.is_some(), "{} missing open_world_hint", tool.name);
         }
     }
 
